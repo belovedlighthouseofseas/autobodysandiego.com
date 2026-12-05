@@ -290,6 +290,8 @@ New · Contacted · Need more photos · Needs inspection · Quoted · Scheduled 
 
 ## 21. Tracking Events (placeholders via `data-track` attributes)
 
+> **Superseded (Package 03):** the current event definitions, firing rules and history are in [`analytics-event-register.md`](analytics-event-register.md).
+
 Track these via whatever analytics platform gets wired up (GA4 / Plausible / Fathom):
 
 - `quote_form_started`

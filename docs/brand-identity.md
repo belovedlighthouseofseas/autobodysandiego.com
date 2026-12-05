@@ -6,7 +6,29 @@
 
 ---
 
-## Revision — 2026-12-04: Auto body positioning and operator relationship
+## Revision 3 — Production Package 02: confirmed shop, phone and sitewide consistency
+
+**Supersedes Revisions 1 and 2 wherever they conflict.** Owner-confirmed 2026-12-05:
+
+- **Business:** Auto Body Fix · **Shop (physical repair location):** 6580 Federal Blvd, Lemon Grove, CA 91945 · **Phone (calls + texts):** (858) 239-9921 → `tel:+18582399921` / `sms:+18582399921`.
+- **Structured data:** one AutoBodyShop entity, `@id` `https://autobodysandiego.com/#business`, with the address and phone. `areaServed` = San Diego and Lemon Grove only. Service pages reference that same `@id` as provider. No hours, coordinates, ratings, certifications or profile URLs until confirmed.
+- **"Auto body shop San Diego / Lemon Grove"** searches are now supportable (Revision 2 had deferred them). The shop is in Lemon Grove, not the City of San Diego; never imply otherwise.
+- **Shared header and footer** on every customer-facing page: Home · Repair Services (dropdown) · Service Areas · About · Contact · Request an Estimate, plus a clickable phone number. The footer carries the business description, "AutoBodySanDiego.com is the website of Auto Body Fix." and the name, address and phone block.
+- **Collision:** frame, structural and ADAS capability is unconfirmed. Don't claim it; qualify with "The extent of collision damage must be assessed to determine the appropriate repair requirements."
+- **No routing language** ("routed to", "our network", "search portal", "specialist routing") and **no response-time promises** ("same-day response") anywhere.
+- The copyright line still reads "© AutoBody San Diego" pending owner confirmation.
+
+## Revision 2 — Homepage Production Package 01: single public business identity
+
+**Supersedes Revision 1 below wherever they conflict.**
+
+- **Auto Body Fix is the single public business identity.** It is presented as an auto body repair business in San Diego. Public pages do not describe the website as a network, directory, routing platform, collection of identities or lead-generation intermediary. The "our automotive repair network" wording and the specialist-identity explanation from Revision 1 are removed from public copy. If a repair is actually performed by another provider, that is disclosed to the customer in the estimate conversation, not in the marketing copy.
+- **Domain and logo.** AutoBodySanDiego.com and the existing "AutoBody San Diego" logo are kept. Public wording ties them together as "the website of Auto Body Fix". The site name in structured data is "Auto Body Fix" with "AutoBody San Diego" as an alternate name.
+- **Repair is the offer; photos are how customers begin.** Primary CTA: "Request a Repair Estimate". Section and service copy speaks about body panels, dents, scrapes, impact damage and finishes, without claiming unverified structural, equipment or insurer capabilities.
+- **Search assignment.** The homepage targets "auto body repair San Diego" and close variants. Collision, bumper, paint, accident and insurance terms belong to their existing service pages. "Auto body shop" and "mobile auto body repair" are deferred until the physical shop and mobile service are confirmed.
+- The claims guardrail in Revision 1 still applies.
+
+## Revision 1 — 2026-12-04: Auto body positioning and operator relationship
 
 **This revision supersedes any conflicting statement in the sections below.** Where older text says otherwise (for example "not a body shop", "doesn't perform repairs in-house", "pure routing portal", same-day response, no-upsell guarantees, structural/ADAS/advocacy capability), this revision wins.
 

@@ -1,8 +1,9 @@
 /*
- * AutoBody San Diego — quote form handler
+ * Auto Body Fix (AutoBodySanDiego.com) — estimate form handler
  *
- * Intercepts the quote form submit, uploads any photos to Supabase Storage
+ * Intercepts the estimate form submit, uploads any photos to Supabase Storage
  * (lead-photos bucket), inserts the lead row, and redirects to /thank-you.
+ * Analytics contract: docs/analytics-event-register.md.
  *
  * Lead row schema lives in public.leads. RLS allows anon INSERTs but
  * restricts SELECT/UPDATE to the admin email allowlist.
@@ -68,22 +69,56 @@
     note.style.color = isError ? 'var(--danger-bright)' : 'var(--muted)';
   }
 
+  // Analytics goes through the shared helper in assets/analytics.js (logs locally,
+  // sends to Vercel in production). Never pass personal data here.
+  function trackEvent(name, props) {
+    if (typeof window.abfTrack === 'function') window.abfTrack(name, props);
+    else if (typeof window.va === 'function') window.va('track', name, props || {});
+  }
+
+  // Short-lived, session-only marker read by /thank-you to decide whether to show the
+  // "received" confirmation. Value: JSON {"at": <ms timestamp>, "photosFailed": <count>}.
+  // No lead ID, photo path or personal data. It is a customer-experience hint, not proof
+  // that a lead exists (the leads table is).
+  var CONFIRM_KEY = 'abf_estimate_confirmed';
+
+  function clearConfirmation() {
+    try { sessionStorage.removeItem(CONFIRM_KEY); } catch (e) { /* storage blocked */ }
+  }
+
   async function handleSubmit(event) {
     var form = event.target;
+
+    // Ignore repeat submits (double-click, Enter key) while one is already in progress.
+    if (form.dataset.submitting === 'true') {
+      event.preventDefault();
+      return;
+    }
+
+    // A new validated submission starts: drop any marker left by an earlier successful
+    // request, so it cannot vouch for this one if it fails or goes through the fallback.
+    clearConfirmation();
+
     var sb = window.initSupabase && window.initSupabase();
     if (!sb) {
-      // Let the form fall back to its action attribute (FormSubmit).
+      // Supabase JS unavailable: let the browser post the form to its action attribute
+      // (FormSubmit fallback). The thank-you page will show its neutral message, because
+      // this path cannot confirm that anything was saved.
+      form.dataset.submitting = 'true';
+      trackEvent('quote_submit_attempted', { path: 'formsubmit_fallback' });
       return;
     }
 
     event.preventDefault();
+    form.dataset.submitting = 'true';
+    trackEvent('quote_submit_attempted', { path: 'supabase' });
     var submitBtn = form.querySelector('button[type="submit"]');
     if (submitBtn) {
       submitBtn.disabled = true;
       submitBtn.dataset.originalText = submitBtn.textContent;
       submitBtn.textContent = 'Sending…';
     }
-    setStatus(form, 'Uploading photos and submitting your request…');
+    setStatus(form, 'Sending your estimate request…');
 
     try {
       // 1. Upload photos to storage (if any)
@@ -130,24 +165,32 @@
       var ins = await sb.from('leads').insert(row).select('id').single();
       if (ins.error) throw ins.error;
 
-      // 4. Fire analytics + redirect
-      if (typeof window.va === 'function') {
-        window.va('track', 'quote_form_submitted', {
-          damage_type: row.damage_type,
-          city: row.city,
-        });
-      }
+      // 4. Saved. Record the confirmed outcome (categorical data only), mark the
+      //    session for the thank-you page, then redirect.
+      trackEvent('quote_form_submitted', {
+        damage_type: row.damage_type,
+        city: row.city,
+        photos_attached: files.length,
+        photos_uploaded: photoPaths.length,
+      });
+      try {
+        sessionStorage.setItem(CONFIRM_KEY, JSON.stringify({
+          at: Date.now(),
+          photosFailed: files.length - photoPaths.length,
+        }));
+      } catch (e) { /* storage blocked: page stays neutral */ }
       window.location.href = '/thank-you';
     } catch (err) {
       console.error('Submission failed:', err);
+      form.dataset.submitting = 'false';
       setStatus(
         form,
-        'Something went wrong saving your request. Please call or text us at the contact page.',
+        'We could not send your estimate request. Please try again, or call or text Auto Body Fix at (858) 239-9921.',
         true
       );
       if (submitBtn) {
         submitBtn.disabled = false;
-        submitBtn.textContent = submitBtn.dataset.originalText || 'Send Photos for Repair Direction';
+        submitBtn.textContent = submitBtn.dataset.originalText || 'Send My Estimate Request';
       }
     }
   }

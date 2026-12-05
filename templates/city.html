@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Auto Body Repair {{CITY_NAME}} &mdash; Bumper, Paint, Collision | AutoBody San Diego</title>
-  <meta name="description" content="Auto body repair in {{CITY_NAME}}, San Diego. Bumper, paint, collision, and accident repair routing &mdash; matched to the right specialist for your damage.">
+  <title>Auto Body Repair {{CITY_NAME}} &mdash; Bumper, Paint, Collision | Auto Body Fix</title>
+  <meta name="description" content="Auto body repair for {{CITY_NAME}} drivers from Auto Body Fix &mdash; bumper, paint, collision and accident repair. Request an estimate or call (858) 239-9921.">
   <link rel="canonical" href="https://autobodysandiego.com/auto-body-repair-{{CITY_SLUG}}">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Auto Body Repair {{CITY_NAME}} &mdash; AutoBody San Diego">
-  <meta property="og:description" content="Local repair routing for {{CITY_NAME}} drivers. Bumper, paint, collision, accident.">
+  <meta property="og:title" content="Auto Body Repair {{CITY_NAME}} &mdash; Auto Body Fix">
+  <meta property="og:description" content="Auto body repair for {{CITY_NAME}} drivers. Bumper, paint, collision and accident repair estimates from Auto Body Fix.">
   <meta property="og:url" content="https://autobodysandiego.com/auto-body-repair-{{CITY_SLUG}}">
   <meta property="og:image" content="https://autobodysandiego.com/assets/logo.png">
   <meta name="theme-color" content="#050505">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="icon" type="image/png" href="/assets/favicon-64.png">
   <link rel="stylesheet" href="assets/styles.css">
   <script defer src="/_vercel/insights/script.js"></script>
   <script defer src="/assets/analytics.js"></script>
@@ -24,25 +24,28 @@
   <header class="cmd-bar">
     <div class="wrap cmd-row">
       <a class="cmd-brand" href="/">
-        <img src="/assets/header-logo.png" alt="AutoBody San Diego — SD" class="cmd-logo" width="180" height="46">
+        <img src="/assets/header-logo-540.png" alt="AutoBody San Diego — SD" class="cmd-logo" width="180" height="46">
       </a>
       <button class="cmd-toggle" aria-label="Toggle menu" aria-controls="primaryNav" aria-expanded="false"><span></span></button>
       <nav class="cmd-nav" id="primaryNav">
+        <a href="/">Home</a>
         <div class="cmd-nav-dropdown">
-          <button class="cmd-nav-toggle" aria-haspopup="true" aria-expanded="false">Repair Types <span class="caret">&#9662;</span></button>
+          <button class="cmd-nav-toggle" aria-haspopup="true" aria-expanded="false">Repair Services <span class="caret">&#9662;</span></button>
           <div class="cmd-nav-menu">
             <a href="/bumper-repair-san-diego">Bumper Repair</a>
             <a href="/paint-repair-san-diego">Paint Repair</a>
             <a href="/collision-repair-san-diego">Collision Repair</a>
             <a href="/accident-repair-help-san-diego">Accident Repair Help</a>
+            <a href="/insurance-auto-body-repair-san-diego">Insurance Help</a>
             <a href="/get-a-quote">Not Sure? Start Here</a>
           </div>
         </div>
-        <a href="/insurance-auto-body-repair-san-diego">Insurance Help</a>
         <a href="/service-areas">Service Areas</a>
         <a href="/about">About</a>
-        <a class="btn btn-primary btn-sm" href="/get-a-quote">Get a Quote</a>
+        <a href="/contact">Contact</a>
+        <a class="btn btn-primary btn-sm" href="/get-a-quote">Request an Estimate</a>
       </nav>
+      <a class="cmd-phone" href="tel:+18582399921" data-track="call_clicked" aria-label="Call Auto Body Fix at (858) 239-9921"><svg class="cmd-phone-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg><span class="cmd-phone-num">(858) 239-9921</span><span class="cmd-phone-short" aria-hidden="true">Call</span></a>
     </div>
   </header>
 
@@ -52,10 +55,10 @@
         <div class="crumbs"><a href="/">Home</a><span>/</span><a href="/service-areas">Service Areas</a><span>/</span>{{CITY_NAME}}</div>
         <span class="eyebrow">{{CITY_REGION}} &middot; San Diego</span>
         <h1>Auto Body Repair <span class="accent">{{CITY_NAME}}</span></h1>
-        <p class="lead">{{CITY_BLURB}}</p>
+        <p class="lead">{{CITY_BLURB}}</p>{{CITY_LOCATION_NOTE}}
         <div class="cta-row">
           <a class="btn btn-primary" href="/get-a-quote">Get a {{CITY_NAME}} Quote</a>
-          <a class="btn btn-ghost" href="#pathways">Choose a Repair Pathway</a>
+          <a class="btn btn-ghost" href="#pathways">Explore Repair Services</a>
         </div>
       </div>
     </section>
@@ -63,34 +66,34 @@
     <section id="pathways">
       <div class="wrap">
         <div class="section-head">
-          <span class="eyebrow">Repair Pathways</span>
-          <h2 class="h2">Four pathways for {{CITY_NAME}} drivers.</h2>
-          <p class="lead">Pick the situation that matches your vehicle. We'll route you to the right specialist serving the {{CITY_NAME}} area.</p>
+          <span class="eyebrow">Repair Services</span>
+          <h2 class="h2">Auto body repair services for {{CITY_NAME}} drivers.</h2>
+          <p class="lead">Explore automotive repair services relevant to your vehicle damage. Contact Auto Body Fix to confirm repair availability and request an estimate.</p>
         </div>
         <div class="selector-grid">
           <a class="repair-card" href="/bumper-repair-san-diego">
             <span class="tag">Bumper Repair</span>
             <h3>Scratched, cracked, or dented bumper</h3>
-            <p>Cosmetic bumper repair routed through AutoBody San Diego to the bumper specialist.</p>
+            <p>Repair for scratched, scuffed, cracked and dented bumpers.</p>
             <span class="cta">View Bumper Repair</span>
           </a>
           <a class="repair-card" href="/paint-repair-san-diego">
             <span class="tag">Paint Repair</span>
             <h3>Peeling, faded, or scratched paint</h3>
-            <p>Refinishing, panel paint, and full repaints handled by paint specialists.</p>
+            <p>Paint repair for damaged finishes and affected exterior panels.</p>
             <span class="cta">View Paint Repair</span>
           </a>
           <a class="repair-card" href="/collision-repair-san-diego">
             <span class="tag">Collision Repair</span>
             <h3>Hit in a collision or major body damage</h3>
-            <p>Panel work, structural repair, and ADAS calibration by certified collision shops.</p>
+            <p>Repair of exterior body damage after a vehicle impact.</p>
             <span class="cta">View Collision Repair</span>
           </a>
           <a class="repair-card" href="/accident-repair-help-san-diego">
-            <span class="tag">Accident Help</span>
-            <h3>Just had an accident or claim help</h3>
-            <p>Insurance guidance, estimate review, and routing to shops that work for you.</p>
-            <span class="cta">View Accident Help</span>
+            <span class="tag">Accident Repair</span>
+            <h3>Just had an accident or need claim information</h3>
+            <p>Auto body repair estimates after an accident, including insurance-related repairs.</p>
+            <span class="cta">View Accident Repair</span>
           </a>
         </div>
       </div>
@@ -101,12 +104,12 @@
         <div class="edu-grid">
           <div>
             <span class="eyebrow">Local Repair</span>
-            <h2 class="h2">Why {{CITY_NAME}} drivers use AutoBody San Diego.</h2>
+            <h2 class="h2">Auto body repair for {{CITY_NAME}} drivers.</h2>
           </div>
           <div>
-            <p>Most {{CITY_NAME}} drivers default to the nearest body shop when something happens. But the right shop depends entirely on what kind of damage you have. A bumper specialist is wrong for a collision. A collision shop is overkill for a curb scuff.</p>
-            <p>AutoBody San Diego organizes the repair process. You send photos. We confirm the right pathway. You're routed to a specialist who handles that exact kind of work &mdash; with no pressure to over-repair.</p>
-            <p>Same-day response. Free direction. No phone trees.</p>
+            <p>Auto Body Fix repairs vehicle body damage, from scuffed bumpers and damaged paint to dented panels after an impact. Our repair shop is located at 6580 Federal Blvd in Lemon Grove.</p>
+            <p>Send photos of the damage with your vehicle details to request an estimate. Some damage needs an in-person inspection before the repair scope can be confirmed.</p>
+            <p>Contact Auto Body Fix to discuss your vehicle damage and available repair options: call or text <a href="tel:+18582399921" data-track="call_clicked" class="accent">(858) 239-9921</a>.</p>
           </div>
         </div>
       </div>
@@ -115,33 +118,33 @@
     <section>
       <div class="wrap">
         <div class="section-head">
-          <span class="eyebrow">Specialist Routing</span>
-          <h2 class="h2">Where {{CITY_NAME}} repairs are routed.</h2>
+          <span class="eyebrow">Repair Services</span>
+          <h2 class="h2">Learn more about each repair service.</h2>
         </div>
         <div class="ecosystem-grid">
           <div class="eco-card">
             <div class="label">Bumper Damage</div>
-            <h4>Bumper <span class="accent">Specialist</span></h4>
-            <p>Cosmetic bumper work, plastic repair, and color-matched refinish for {{CITY_NAME}} drivers.</p>
-            <a class="arrow" href="/bumper-repair-san-diego">Route to Bumper Repair &rarr;</a>
+            <h4>Bumper <span class="accent">Repair</span></h4>
+            <p>Bumper damage, plastic repair and refinishing information for {{CITY_NAME}} drivers.</p>
+            <a class="arrow" href="/bumper-repair-san-diego">Explore Bumper Repair &rarr;</a>
           </div>
           <div class="eco-card">
             <div class="label">Paint Damage</div>
-            <h4>Paint <span class="accent">Specialist</span></h4>
-            <p>Refinish, panel paint, and full repaints with color matching done right.</p>
-            <a class="arrow" href="/paint-repair-san-diego">Route to Paint Repair &rarr;</a>
+            <h4>Paint <span class="accent">Repair</span></h4>
+            <p>Information about damaged paint, refinishing and color matching.</p>
+            <a class="arrow" href="/paint-repair-san-diego">Explore Paint Repair &rarr;</a>
           </div>
           <div class="eco-card">
             <div class="label">Collision Damage</div>
-            <h4>Collision <span class="accent">Specialist</span></h4>
-            <p>Panel replacement, frame work, and ADAS calibration by certified collision shops.</p>
-            <a class="arrow" href="/collision-repair-san-diego">Route to Collision Repair &rarr;</a>
+            <h4>Collision <span class="accent">Repair</span></h4>
+            <p>Information about exterior body damage after a vehicle impact.</p>
+            <a class="arrow" href="/collision-repair-san-diego">Explore Collision Repair &rarr;</a>
           </div>
           <div class="eco-card">
             <div class="label">Accident / Insurance</div>
-            <h4>Accident &amp; Insurance <span class="accent">Help</span></h4>
-            <p>Insurance claim help, estimate review, and customer advocacy for {{CITY_NAME}}.</p>
-            <a class="arrow" href="/accident-repair-help-san-diego">Route to Accident Help &rarr;</a>
+            <h4>Accident <span class="accent">Repair</span></h4>
+            <p>Information about auto body repair after an accident and insurance-related repairs.</p>
+            <a class="arrow" href="/accident-repair-help-san-diego">Explore Accident Repair &rarr;</a>
           </div>
         </div>
       </div>
@@ -163,8 +166,8 @@
     <section class="quote-section">
       <div class="wrap text-center">
         <span class="eyebrow">Get Started</span>
-        <h2 class="h2">Send photos. We'll route you to the right repair.</h2>
-        <p class="lead" style="margin-left:auto;margin-right:auto;">Same-day response with a realistic plan and price range.</p>
+        <h2 class="h2">Send photos. Request your repair estimate.</h2>
+        <p class="lead" style="margin-left:auto;margin-right:auto;">Contact Auto Body Fix to discuss your vehicle damage and available repair options.</p>
         <div class="cta-row" style="justify-content:center;">
           <a class="btn btn-primary btn-lg" href="/get-a-quote">Get a {{CITY_NAME}} Quote</a>
           <a class="btn btn-ghost btn-lg" href="/">&larr; Back to Home</a>
@@ -178,34 +181,40 @@
       <div class="foot-grid">
         <div class="foot-brand">
           <a class="cmd-brand" href="/">
-            <img src="/assets/logo.png" alt="AutoBody San Diego — Collision, Paint, Bumper, Insurance Help" class="cmd-logo" width="180" height="101">
+            <img src="/assets/logo-footer.png" alt="AutoBody San Diego — Collision, Paint, Bumper, Insurance Help" class="cmd-logo" width="180" height="101">
           </a>
-          <p>Regional auto body search portal &mdash; routing San Diego drivers to the right specialist for bumper, paint, collision, and accident repair.</p>
+          <p>Auto Body Fix provides auto body repair in San Diego for damaged exterior panels, dents, scrapes and impact-related body damage. Contact us to discuss your vehicle and request a repair estimate.</p>
+          <p>AutoBodySanDiego.com is the website of Auto Body Fix.</p>
+          <address class="foot-contact">
+            <strong>Auto Body Fix</strong><br>
+            6580 Federal Blvd<br>Lemon Grove, CA 91945<br>
+            <a href="tel:+18582399921" data-track="call_clicked">(858) 239-9921</a> <span aria-hidden="true">&middot;</span> <a href="sms:+18582399921" data-track="text_clicked">Text Us</a>
+          </address>
         </div>
         <div>
-          <h4>Repair Pathways</h4>
+          <h4>Repair Services</h4>
           <ul>
             <li><a href="/bumper-repair-san-diego">Bumper Repair</a></li>
             <li><a href="/paint-repair-san-diego">Paint Repair</a></li>
             <li><a href="/collision-repair-san-diego">Collision Repair</a></li>
-            <li><a href="/accident-repair-help-san-diego">Accident Help</a></li>
+            <li><a href="/accident-repair-help-san-diego">Accident Repair</a></li>
             <li><a href="/insurance-auto-body-repair-san-diego">Insurance Repair</a></li>
           </ul>
         </div>
         <div>
           <h4>Service Areas</h4>
           <ul>
+            <li><a href="/auto-body-repair-lemon-grove">Lemon Grove</a></li>
             <li><a href="/auto-body-repair-chula-vista">Chula Vista</a></li>
             <li><a href="/auto-body-repair-el-cajon">El Cajon</a></li>
             <li><a href="/auto-body-repair-la-mesa">La Mesa</a></li>
-            <li><a href="/auto-body-repair-escondido">Escondido</a></li>
             <li><a href="/service-areas">All Service Areas</a></li>
           </ul>
         </div>
         <div>
           <h4>Start Here</h4>
           <ul>
-            <li><a href="/get-a-quote">Get a Quote</a></li>
+            <li><a href="/get-a-quote">Request an Estimate</a></li>
             <li><a href="/get-a-quote">Send Photos</a></li>
             <li><a href="/contact">Contact</a></li>
             <li><a href="/about">About</a></li>

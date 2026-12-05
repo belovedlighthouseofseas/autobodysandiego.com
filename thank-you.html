@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Repair Request Received | AutoBody San Diego</title>
-  <meta name="description" content="Your AutoBody San Diego repair request was received. Same-day response with photo-based repair direction.">
+  <title>Repair Request Received | Auto Body Fix</title>
+  <meta name="description" content="Your repair inquiry has been received by Auto Body Fix.">
   <meta name="robots" content="noindex, nofollow">
   <link rel="canonical" href="https://autobodysandiego.com/thank-you">
   <meta name="theme-color" content="#050505">
-  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="icon" type="image/png" href="/assets/favicon-64.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -16,29 +16,32 @@
   <script defer src="/_vercel/insights/script.js"></script>
   <script defer src="/assets/analytics.js"></script>
 </head>
-<body data-track="thank_you_page_viewed">
+<body data-page-event="thank_you_page_viewed">
   <header class="cmd-bar">
     <div class="wrap cmd-row">
       <a class="cmd-brand" href="/">
-        <img src="/assets/header-logo.png" alt="AutoBody San Diego — SD" class="cmd-logo" width="180" height="46">
+        <img src="/assets/header-logo-540.png" alt="AutoBody San Diego — SD" class="cmd-logo" width="180" height="46">
       </a>
       <button class="cmd-toggle" aria-label="Toggle menu" aria-controls="primaryNav" aria-expanded="false"><span></span></button>
       <nav class="cmd-nav" id="primaryNav">
+        <a href="/">Home</a>
         <div class="cmd-nav-dropdown">
-          <button class="cmd-nav-toggle" aria-haspopup="true" aria-expanded="false">Repair Types <span class="caret">&#9662;</span></button>
+          <button class="cmd-nav-toggle" aria-haspopup="true" aria-expanded="false">Repair Services <span class="caret">&#9662;</span></button>
           <div class="cmd-nav-menu">
             <a href="/bumper-repair-san-diego">Bumper Repair</a>
             <a href="/paint-repair-san-diego">Paint Repair</a>
             <a href="/collision-repair-san-diego">Collision Repair</a>
             <a href="/accident-repair-help-san-diego">Accident Repair Help</a>
+            <a href="/insurance-auto-body-repair-san-diego">Insurance Help</a>
             <a href="/get-a-quote">Not Sure? Start Here</a>
           </div>
         </div>
-        <a href="/insurance-auto-body-repair-san-diego">Insurance Help</a>
         <a href="/service-areas">Service Areas</a>
         <a href="/about">About</a>
-        <a class="btn btn-primary btn-sm" href="/get-a-quote">Get a Quote</a>
+        <a href="/contact">Contact</a>
+        <a class="btn btn-primary btn-sm" href="/get-a-quote">Request an Estimate</a>
       </nav>
+      <a class="cmd-phone" href="tel:+18582399921" data-track="call_clicked" aria-label="Call Auto Body Fix at (858) 239-9921"><svg class="cmd-phone-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg><span class="cmd-phone-num">(858) 239-9921</span><span class="cmd-phone-short" aria-hidden="true">Call</span></a>
     </div>
   </header>
 
@@ -46,10 +49,9 @@
     <section class="hero" style="padding: 5rem 0;">
       <div class="wrap text-center">
         <div style="display:inline-flex; align-items:center; justify-content:center; width: 80px; height: 80px; border-radius: 999px; background: rgba(0,157,255,0.12); border: 2px solid var(--accent); color: var(--accent-bright); font-family: var(--mono); font-size: 2.2rem; margin: 0 auto 1.5rem;">&#10003;</div>
-        <span class="eyebrow" style="justify-content: center;">Submission Received</span>
-        <h1 style="font-size: clamp(2rem, 5vw, 3.2rem); max-width: 720px; margin: 0.6rem auto 1.25rem;">Your Repair Request <span class="accent">Was Sent.</span></h1>
-        <p class="lead" style="margin: 0 auto; max-width: 620px;">Thank you. Your photos and repair details have been submitted. If more information is needed, you may be contacted by your preferred contact method.</p>
-        <p class="form-note" style="margin: 1.25rem auto 0;">Same-day response, every day.</p>
+        <span class="eyebrow" style="justify-content: center;" id="ty-eyebrow">Thank You</span>
+        <h1 style="font-size: clamp(2rem, 5vw, 3.2rem); max-width: 720px; margin: 0.6rem auto 1.25rem;">Thank You for Contacting <span class="accent">Auto Body Fix</span></h1>
+        <p class="lead" style="margin: 0 auto; max-width: 620px;" id="ty-lead">If you sent a repair request, Auto Body Fix will review your vehicle information and contact you about the next steps. If you have not sent one yet, you can <a href="/get-a-quote" class="accent">request an estimate</a> or call or text <a href="tel:+18582399921" data-track="call_clicked" class="accent">(858) 239-9921</a>.</p>
       </div>
     </section>
 
@@ -57,11 +59,11 @@
       <div class="wrap" style="max-width: 720px;">
         <div class="reassurance-strip">
           <h3>Need to send more photos or have a question?</h3>
-          <p>If your damage is urgent or you want to send additional photos, call or text us directly. We respond faster than email.</p>
+          <p>If you need to provide more information or additional damage photos, contact us by phone or text at <a href="tel:+18582399921" data-track="call_clicked" class="accent">(858) 239-9921</a>.</p>
         </div>
         <div class="cta-row" style="justify-content: center; margin-top: 1.5rem; flex-wrap: wrap;">
-          <a class="btn btn-primary btn-lg" href="/contact" data-track="call_clicked">Call Now</a>
-          <a class="btn btn-ghost btn-lg" href="/contact" data-track="text_clicked">Text More Photos</a>
+          <a class="btn btn-primary btn-lg" href="tel:+18582399921" data-track="call_clicked">Call Now</a>
+          <a class="btn btn-ghost btn-lg" href="sms:+18582399921" data-track="text_clicked">Text More Photos</a>
           <a class="btn btn-ghost btn-lg" href="/">&larr; Back to Home</a>
         </div>
       </div>
@@ -75,55 +77,90 @@
         </div>
         <div class="howit-grid">
           <div class="howit-step">
-            <h3>Your damage type is reviewed</h3>
-            <p>Your request gets organized into bumper, paint, collision, insurance, or "not sure" so the right specialist sees it.</p>
+            <h3>We review your request</h3>
+            <p>Auto Body Fix reviews your vehicle information, photos and description of the damage.</p>
           </div>
           <div class="howit-step">
             <h3>You'll hear back via your preferred contact</h3>
             <p>We'll reach out by text, call, or email &mdash; whichever you picked &mdash; with realistic next steps.</p>
           </div>
           <div class="howit-step">
-            <h3>You move toward the right repair path</h3>
-            <p>Quote, in-person inspection, scheduling, or additional photos &mdash; we tell you which one fits.</p>
+            <h3>Next steps for your repair</h3>
+            <p>An estimate, an in-person inspection, scheduling or additional photos &mdash; depending on the damage.</p>
           </div>
         </div>
       </div>
     </section>
   </main>
+  <script>
+    /* Show the "received" confirmation only after a confirmed save in this browser session
+       (set by assets/quote-form.js, cleared there whenever a new submission starts).
+       Valid for 30 minutes, so a reload keeps it; direct visits, the FormSubmit fallback and
+       expired markers get the neutral message above. If some photos failed to upload, say so.
+       This is a display hint, not proof of a stored inquiry. */
+    (function () {
+      var KEY = 'abf_estimate_confirmed', MAX_AGE = 30 * 60 * 1000, at = 0, photosFailed = 0;
+      try {
+        var raw = sessionStorage.getItem(KEY) || '';
+        var data = raw.charAt(0) === '{' ? JSON.parse(raw) : { at: Number(raw) };
+        at = Number(data.at) || 0;
+        photosFailed = Number(data.photosFailed) || 0;
+      } catch (e) {}
+      var fresh = at > 0 && Date.now() - at >= 0 && Date.now() - at < MAX_AGE;
+      if (!fresh) { try { sessionStorage.removeItem(KEY); } catch (e) {} return; }
+      document.body.dataset.confirmed = 'true';
+      document.getElementById('ty-eyebrow').textContent = 'Request Received';
+      var lead = document.getElementById('ty-lead');
+      if (photosFailed > 0) {
+        document.body.dataset.photosIncomplete = 'true';
+        lead.innerHTML = 'Your repair request has been received, but some photos could not be uploaded. ' +
+          'You can text the remaining photos to <a href="sms:+18582399921" data-track="text_clicked" class="accent">(858) 239-9921</a>.';
+      } else {
+        lead.textContent =
+          'Your repair inquiry has been received. Auto Body Fix will review your vehicle information and contact you about the next steps.';
+      }
+    })();
+  </script>
 
   <footer class="foot">
     <div class="wrap">
       <div class="foot-grid">
         <div class="foot-brand">
           <a class="cmd-brand" href="/">
-            <img src="/assets/logo.png" alt="AutoBody San Diego — Collision, Paint, Bumper, Insurance Help" class="cmd-logo" width="180" height="101">
+            <img src="/assets/logo-footer.png" alt="AutoBody San Diego — Collision, Paint, Bumper, Insurance Help" class="cmd-logo" width="180" height="101">
           </a>
-          <p>Local auto body repair guidance for bumper, paint, collision, and insurance-related vehicle damage in San Diego.</p>
+          <p>Auto Body Fix provides auto body repair in San Diego for damaged exterior panels, dents, scrapes and impact-related body damage. Contact us to discuss your vehicle and request a repair estimate.</p>
+          <p>AutoBodySanDiego.com is the website of Auto Body Fix.</p>
+          <address class="foot-contact">
+            <strong>Auto Body Fix</strong><br>
+            6580 Federal Blvd<br>Lemon Grove, CA 91945<br>
+            <a href="tel:+18582399921" data-track="call_clicked">(858) 239-9921</a> <span aria-hidden="true">&middot;</span> <a href="sms:+18582399921" data-track="text_clicked">Text Us</a>
+          </address>
         </div>
         <div>
-          <h4>Repair Pathways</h4>
+          <h4>Repair Services</h4>
           <ul>
             <li><a href="/bumper-repair-san-diego">Bumper Repair</a></li>
             <li><a href="/paint-repair-san-diego">Paint Repair</a></li>
             <li><a href="/collision-repair-san-diego">Collision Repair</a></li>
-            <li><a href="/accident-repair-help-san-diego">Accident Help</a></li>
+            <li><a href="/accident-repair-help-san-diego">Accident Repair</a></li>
             <li><a href="/insurance-auto-body-repair-san-diego">Insurance Repair</a></li>
           </ul>
         </div>
         <div>
           <h4>Service Areas</h4>
           <ul>
+            <li><a href="/auto-body-repair-lemon-grove">Lemon Grove</a></li>
             <li><a href="/auto-body-repair-chula-vista">Chula Vista</a></li>
             <li><a href="/auto-body-repair-el-cajon">El Cajon</a></li>
             <li><a href="/auto-body-repair-la-mesa">La Mesa</a></li>
-            <li><a href="/auto-body-repair-escondido">Escondido</a></li>
             <li><a href="/service-areas">All Service Areas</a></li>
           </ul>
         </div>
         <div>
           <h4>Start Here</h4>
           <ul>
-            <li><a href="/get-a-quote">Get a Quote</a></li>
+            <li><a href="/get-a-quote">Request an Estimate</a></li>
             <li><a href="/get-a-quote">Send Photos</a></li>
             <li><a href="/contact">Contact</a></li>
             <li><a href="/about">About</a></li>

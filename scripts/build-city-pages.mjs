@@ -30,6 +30,10 @@ for (const city of cities) {
     .replaceAll('{{CITY_SLUG}}', city.slug)
     .replaceAll('{{CITY_REGION}}', city.region)
     .replaceAll('{{CITY_BLURB}}', city.blurb)
+    // Optional, only for cities with a confirmed physical-location fact (e.g. the Lemon Grove shop).
+    .replaceAll('{{CITY_LOCATION_NOTE}}', city.location_note
+      ? `\n        <p class="lead city-shop-note">${city.location_note}</p>`
+      : '')
     .replace('{{NEARBY_LINKS}}', nearbyLinksFor(city.slug));
 
   const outPath = path.join(root, `auto-body-repair-${city.slug}.html`);

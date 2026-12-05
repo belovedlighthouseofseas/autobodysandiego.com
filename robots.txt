@@ -1,6 +1,9 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
-Disallow: /thank-you
+
+# /thank-you is intentionally NOT disallowed: it carries <meta name="robots" content="noindex, nofollow">,
+# and crawlers must be able to fetch the page to see that directive. It is also left out of sitemap.xml.
+# robots.txt is not access control; /admin/ is protected by authentication.
 
 Sitemap: https://autobodysandiego.com/sitemap.xml

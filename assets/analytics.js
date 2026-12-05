@@ -1,25 +1,29 @@
 /*
- * AutoBody San Diego — analytics + event tracking
+ * Auto Body Fix (AutoBodySanDiego.com) — analytics + event tracking
  *
  * Page views: tracked automatically by Vercel Analytics (loaded via
- * /_vercel/insights/script.js in each page's <head>).
+ * /_vercel/insights/script.js in each page's <head>). Nothing here changes that.
  *
- * Custom events: any element with a data-track="event_name" attribute
- * fires that event when interacted with. Forms fire on submit, everything
- * else fires on click. Damage-type radio buttons fire on change and
- * include the selected value.
+ * Custom events (full definitions: docs/analytics-event-register.md):
+ *   call_clicked            — click on a tel: link (a contact ATTEMPT, not a completed call)
+ *   text_clicked            — click on an sms: link (a contact ATTEMPT, not a sent text)
+ *   quote_form_started      — first interaction with the estimate form, once per page load
+ *   damage_type_selected    — a damage-type radio changes; includes the selected category
+ *   photo_upload_clicked    — first engagement with the photo picker, once per page load
+ *                             (engagement only; uploads are counted on quote_form_submitted)
+ *   quote_submit_attempted  — fired by assets/quote-form.js when a valid submission starts
+ *   quote_form_submitted    — fired by assets/quote-form.js ONLY after the lead row is saved
+ *   thank_you_page_viewed   — once per thank-you page load; `confirmed` says whether the
+ *                             visit followed a confirmed save in this browser session
  *
- * Events wired (see docs/session-5-quote-funnel.md §21):
- *   quote_form_started        — focus on first field of quote form
- *   quote_form_submitted      — submit button on quote form
- *   damage_type_selected      — any damage-type radio change
- *   photo_upload_clicked      — focus on photo dropzone
- *   call_clicked              — call CTAs sitewide
- *   text_clicked              — text CTAs sitewide
- *   call_or_text_clicked      — generic "call or text" CTAs
- *   thank_you_page_viewed     — fired once on thank-you page load
+ * Package 03 change (2026-12): the old generic binding attached click handlers to ANY
+ * element with data-track — including <body>, containers and the submit button — which
+ * duplicated events. Generic click tracking is now limited to <a>/<button>; every other
+ * event has exactly one dedicated handler below.
  *
- * Local dev (localhost): events log to console instead of Vercel.
+ * Privacy: never send names, phone numbers, emails, free-text descriptions or photos.
+ *
+ * Local dev (localhost / 127.0.0.1): events log to the console instead of Vercel.
  */
 (function () {
   function track(name, props) {
@@ -33,50 +37,54 @@
       console.log('[track]', name, props || {});
     }
   }
+  // Shared with assets/quote-form.js so every custom event goes through one path.
+  window.abfTrack = track;
 
-  // Generic data-track binding
-  document.querySelectorAll('[data-track]').forEach(function (el) {
-    var event = el.dataset.track;
-    var tag = el.tagName;
-    if (tag === 'FORM') {
-      // Fire on first focus into the form as well
-      var fired = false;
-      el.addEventListener('focusin', function () {
-        if (!fired) {
-          fired = true;
-          track('quote_form_started');
-        }
-      });
-      el.addEventListener('submit', function () {
-        track(event);
-      });
-    } else {
-      el.addEventListener('click', function () {
-        track(event);
-      });
-    }
-  });
-
-  // Damage-type radio selection (each radio has its own change handler)
-  document.querySelectorAll('.damage-card-radio input').forEach(function (input) {
-    input.addEventListener('change', function () {
-      track('damage_type_selected', { damage_type: input.value });
+  // 1) Links and buttons that carry data-track (call/text CTAs) — one event per click.
+  document.querySelectorAll('a[data-track], button[data-track]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      track(el.dataset.track);
     });
   });
 
-  // Photo upload zone — focus or click counts as engagement
-  document.querySelectorAll('.photo-upload input[type="file"]').forEach(function (input) {
-    var fired = false;
-    input.addEventListener('focus', function () {
-      if (!fired) {
-        fired = true;
-        track('photo_upload_clicked');
+  // 2) Estimate form: started (once), damage type (per change), photo engagement (once).
+  var form = document.querySelector('form[data-estimate-form]');
+  if (form) {
+    var started = false;
+    form.addEventListener('focusin', function () {
+      if (!started) {
+        started = true;
+        track('quote_form_started');
       }
     });
-  });
 
-  // Thank-you page load event
-  if (document.body && document.body.dataset.track === 'thank_you_page_viewed') {
-    track('thank_you_page_viewed');
+    form.querySelectorAll('.damage-card-radio input[type="radio"]').forEach(function (input) {
+      input.addEventListener('change', function () {
+        track('damage_type_selected', { damage_type: input.value });
+      });
+    });
+
+    var photoEngaged = false;
+    form.querySelectorAll('.photo-upload input[type="file"]').forEach(function (input) {
+      function engage() {
+        if (!photoEngaged) {
+          photoEngaged = true;
+          track('photo_upload_clicked');
+        }
+      }
+      input.addEventListener('click', engage);
+      input.addEventListener('focus', engage);
+    });
+  }
+
+  // 3) Thank-you page: exactly one event per page load. The page's inline script sets
+  //    data-confirmed="true" only when a confirmed save happened in this browser session.
+  var body = document.body;
+  if (body && body.dataset.pageEvent === 'thank_you_page_viewed' && !window.__abfThankYouTracked) {
+    window.__abfThankYouTracked = true;
+    track('thank_you_page_viewed', {
+      confirmed: body.dataset.confirmed === 'true',
+      photos_incomplete: body.dataset.photosIncomplete === 'true',
+    });
   }
 })();
