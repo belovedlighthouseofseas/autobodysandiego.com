@@ -162,7 +162,7 @@
       };
 
       // 3. Insert the lead
-      var ins = await sb.from('leads').insert(row).select('id').single();
+      var ins = await sb.from('leads').insert(row);
       if (ins.error) throw ins.error;
 
       // 4. Saved. Record the confirmed outcome (categorical data only), mark the
