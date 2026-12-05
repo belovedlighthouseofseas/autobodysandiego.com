@@ -6,6 +6,21 @@
 
 ---
 
+## Revision — 2026-12-04: Auto body positioning and operator relationship
+
+**This revision supersedes any conflicting statement in the sections below.** Where older text says otherwise (for example "not a body shop", "doesn't perform repairs in-house", "pure routing portal", same-day response, no-upsell guarantees, structural/ADAS/advocacy capability), this revision wins.
+
+- **Auto body repair is the dominant homepage subject.** The homepage leads with "Auto Body Repair in San Diego", not with bumper or paint.
+- **Auto Body Fix is the operator.** AutoBodySanDiego.com is the San Diego auto body website for Auto Body Fix within the owner's automotive repair network. Auto Body Fix is the operating identity handling the work described through the site. The site must not describe itself as an anonymous directory or as an intermediary that never performs repairs. Public copy says "our automotive repair network".
+- **The network concept remains.** Specialist identities (BumperFix, PaintFix, CollisionFix, CrashFix) still exist. When a request involves another service identity or provider, that relationship is explained to the customer before they proceed.
+- **Bumper and paint are supporting categories** on the homepage ("Related Repair Categories"), not the site's identity.
+- **Existing graphics are preserved.** Logos, colors, typography and the command-center visual DNA are unchanged.
+- **The replacement arcade prototype is not the implementation direction.**
+- **Claims guardrail.** Do not publish unverified facilities, certifications, partnerships, mobile coverage, pricing, reviews, guarantees, response-time promises, structural/ADAS capability, or claim advocacy. Photos start a review; an inspection may be needed before an estimate or repair scope is confirmed.
+- **Primary CTA:** "Send Photos for an Estimate". Secondary: "Explore Repair Options" / "Contact Auto Body Fix". Do not label a link "Call" or "Text" unless it actually calls or texts a confirmed number.
+
+---
+
 ## 1. What We Are Actually Building
 
 **AutoBody San Diego** is not being built as a regular body shop website.

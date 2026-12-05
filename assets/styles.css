@@ -247,6 +247,7 @@ section + section { border-top: 1px solid var(--line); }
 }
 .hero p.lead { font-size: 1.15rem; max-width: 580px; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 0.85rem; margin-top: 2rem; }
+.hero .hero-identity { color: var(--muted-soft); font-size: 0.9rem; max-width: 580px; margin-top: 0.75rem; }
 
 .hero-card {
   background: linear-gradient(180deg, var(--steel) 0%, var(--soft) 100%);
@@ -744,7 +745,8 @@ section + section { border-top: 1px solid var(--line); }
   background: linear-gradient(180deg, var(--accent), var(--danger));
 }
 @media (max-width: 720px) {
-  .dual-route { grid-template-columns: 1fr; padding: 2rem 1.5rem; }
+  .dual-route { grid-template-columns: minmax(0, 1fr); padding: 2rem 1.5rem; }
+  .dual-route-ctas .btn { white-space: normal; text-align: center; justify-content: center; max-width: 100%; }
 }
 .dual-route h2 { font-size: clamp(1.5rem, 2.8vw, 2.1rem); margin-bottom: 0.65rem; }
 .dual-route p { color: var(--muted); max-width: 620px; font-size: 1rem; }
