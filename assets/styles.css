@@ -1,4 +1,44 @@
 /* ============================================================
+   METRIC-MATCHED FALLBACK FONTS (Package 03 — layout stability)
+   While Google Fonts load (display=swap), text renders in a local system font.
+   These faces scale Arial / Courier New to the measured width and vertical
+   metrics of Rajdhani, DM Sans and JetBrains Mono, so the swap changes glyph
+   shapes but not line breaks. Values measured in Chrome: canvas text width and
+   font-bounding-box ascent/descent of each brand font vs. its fallback.
+   Devices without these local fonts skip the face and use the next family.
+   ============================================================ */
+@font-face {
+  font-family: 'Rajdhani Fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans');
+  font-weight: 400 600;
+  size-adjust: 89.97%; ascent-override: 103.37%; descent-override: 38.9%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Rajdhani Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+  font-weight: 700;
+  size-adjust: 85.85%; ascent-override: 108.32%; descent-override: 40.77%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'DM Sans Fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans');
+  font-weight: 400 600;
+  size-adjust: 102.36%; ascent-override: 96.72%; descent-override: 30.29%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'DM Sans Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+  font-weight: 700;
+  size-adjust: 102.01%; ascent-override: 97.05%; descent-override: 30.39%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'JetBrains Mono Fallback';
+  src: local('Courier New'), local('CourierNewPSMT'), local('Liberation Mono');
+  font-weight: 400 700;
+  size-adjust: 99.98%; ascent-override: 102.02%; descent-override: 30%; line-gap-override: 0%;
+}
+
+/* ============================================================
    DESIGN TOKENS — AutoBody San Diego
    Black command-center palette with electric blue + sparing red
    ============================================================ */
@@ -22,9 +62,9 @@
   --accent-glow: rgba(0,157,255,0.32);
   --danger: #FF1E1E;
   --danger-bright: #FF4848;
-  --serif: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --display: 'Rajdhani', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --serif: 'DM Sans', 'DM Sans Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --display: 'Rajdhani', 'Rajdhani Fallback', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --container: 1240px;
   --radius: 2px;
   --radius-lg: 4px;
@@ -149,6 +189,34 @@ section + section { border-top: 1px solid var(--line); }
 .cmd-nav > a:hover, .cmd-nav > a.active, .cmd-nav-toggle:hover { color: var(--accent-bright); }
 .cmd-nav .btn { margin-left: 0.5rem; }
 
+/* Header phone (Package 02): full number on wide screens, icon + "Call" when space is tight */
+.cmd-phone {
+  order: 3; display: inline-flex; align-items: center; gap: 0.45rem;
+  color: var(--concrete); font-family: var(--display); font-weight: 600;
+  font-size: 1rem; letter-spacing: 0.02em; white-space: nowrap;
+  padding-left: 1.1rem; border-left: 1px solid var(--line-bright);
+  transition: color 0.12s;
+}
+.cmd-phone:hover { color: var(--accent-bright); }
+.cmd-phone-icon { color: var(--accent-bright); flex: 0 0 auto; }
+.cmd-phone-short { display: none; }
+.cmd-nav { order: 2; }
+@media (max-width: 1180px) and (min-width: 901px) {
+  .cmd-nav { gap: 1.1rem; }
+  .cmd-phone { padding-left: 0.85rem; }
+  .cmd-phone-num { display: none; }
+  .cmd-phone-short { display: inline; }
+}
+@media (max-width: 900px) {
+  .cmd-phone {
+    order: 2; margin-left: auto; padding: 0 0.75rem; height: 38px;
+    border: 1px solid var(--line-bright); border-radius: var(--radius); font-size: 0.95rem;
+  }
+  .cmd-phone-num { display: none; }
+  .cmd-phone-short { display: inline; }
+  .cmd-row .cmd-toggle { order: 3; margin-left: 0; }
+}
+
 /* Dropdown */
 .cmd-nav-dropdown { position: relative; }
 .cmd-nav-toggle .caret { font-size: 0.7em; color: var(--accent-bright); transition: transform 0.15s; }
@@ -247,7 +315,7 @@ section + section { border-top: 1px solid var(--line); }
 }
 .hero p.lead { font-size: 1.15rem; max-width: 580px; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 0.85rem; margin-top: 2rem; }
-.hero .hero-identity { color: var(--muted-soft); font-size: 0.9rem; max-width: 580px; margin-top: 0.75rem; }
+.hero p.lead + p.lead { margin-top: 0.75rem; }
 
 .hero-card {
   background: linear-gradient(180deg, var(--steel) 0%, var(--soft) 100%);
@@ -280,6 +348,38 @@ section + section { border-top: 1px solid var(--line); }
   transform: translateX(2px);
 }
 .hero-card li a::after { content: '→'; color: var(--accent-bright); font-family: var(--mono); }
+/* Two-line shortcut items (title + short description) */
+.hero-card .hc-text { display: flex; flex-direction: column; gap: 0.2rem; padding-right: 0.75rem; }
+.hero-card .hc-desc { font-size: 0.85rem; font-weight: 400; color: var(--muted); }
+
+/* ---- Homepage-only refinements (Package 01A) ---- */
+/* Keep "San Diego" (and its slash) together in the H1 */
+.hero--home h1 .h1-place { white-space: nowrap; }
+/* Diagonal slash graphic sits behind the hero content, not across the shortcut panel */
+.hero--home::after { z-index: 0; }
+.hero--home .hero-grid { position: relative; z-index: 1; }
+/* Less empty space above the eyebrow on phones */
+@media (max-width: 600px) { .hero--home { padding-top: 3rem; } }
+/* Supporting text measured below 4.5:1: lift to the existing --muted tone
+   (gateway cards and footer were made site-wide in Package 02, see their own rules) */
+.page-home .estimate-note { color: var(--muted); }
+
+/* ---- Contact components (Package 02) ---- */
+.contact-line { font-size: 0.95rem; color: var(--muted); margin-top: 0.85rem; }
+.contact-line a { color: var(--accent-bright); font-weight: 600; white-space: nowrap; }
+.contact-section { padding-top: 3rem; }
+.contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+.contact-card h2 { font-size: 1.55rem; margin: 0.4rem 0 0.85rem; }
+.contact-card .contact-phone {
+  display: inline-block; font-family: var(--display); font-weight: 700;
+  font-size: clamp(1.9rem, 4vw, 2.4rem); color: var(--accent-bright);
+  letter-spacing: 0.01em; margin-bottom: 1.25rem; white-space: nowrap;
+}
+.contact-card .contact-address { font-style: normal; color: var(--concrete-soft); font-size: 1.1rem; line-height: 1.6; margin-bottom: 0.75rem; }
+.contact-card .contact-address strong { color: var(--concrete); }
+.contact-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: auto; }
+.contact-card:hover { transform: none; }
+.city-shop-note { margin-top: 0.75rem; }
 
 /* ============================================================
    REPAIR-TYPE SELECTOR
@@ -333,13 +433,13 @@ section + section { border-top: 1px solid var(--line); }
 .gateway:hover { border-color: var(--accent); transform: translateY(-4px); }
 .gateway-num {
   font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.24em;
-  text-transform: uppercase; color: var(--muted-soft);
+  text-transform: uppercase; color: var(--muted);
 }
 .gateway h3 {
   font-size: 1.55rem; margin: 0.4rem 0 0.85rem;
 }
 .gateway h3 .accent { color: var(--accent-bright); }
-.gateway p { color: var(--muted-soft); font-size: 0.97rem; flex-grow: 1; margin-bottom: 1.5rem; }
+.gateway p { color: var(--muted); font-size: 0.97rem; flex-grow: 1; margin-bottom: 1.5rem; }
 .gateway .btn { align-self: flex-start; }
 
 /* ============================================================
@@ -361,6 +461,11 @@ section + section { border-top: 1px solid var(--line); }
 }
 .coverage-grid a::after { content: '›'; color: var(--muted-soft); }
 .coverage-grid a:hover::after { color: var(--accent-bright); }
+/* Homepage only: two compact columns on phones */
+@media (max-width: 600px) {
+  .coverage-grid.coverage-compact { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  .coverage-grid.coverage-compact a { padding: 0.7rem 0.75rem; font-size: 0.86rem; }
+}
 
 /* ============================================================
    ECOSYSTEM / BRAND ROUTING
@@ -399,6 +504,19 @@ section + section { border-top: 1px solid var(--line); }
 }
 @media (max-width: 900px) { .edu-grid { grid-template-columns: 1fr; gap: 1.5rem; } }
 .edu-grid p { color: var(--muted); margin-bottom: 1rem; font-size: 1rem; }
+/* Long-form service copy with H3 subsections (homepage) */
+.service-copy { max-width: 68ch; }
+.service-copy h3 { font-size: 1.3rem; margin: 2.25rem 0 0.75rem; }
+.service-copy a { color: var(--accent-bright); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Photo-estimate checklist (title-only items) and qualifier */
+.checklist-title {
+  font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 1rem;
+}
+.check-list .check { align-items: center; }
+.check-list .check h4 { margin: 0; }
+.estimate-note { color: var(--muted-soft); font-size: 0.9rem; margin-top: 1.25rem; max-width: 560px; }
 
 /* ============================================================
    QUOTE FORM
@@ -524,9 +642,16 @@ section + section { border-top: 1px solid var(--line); }
   text-transform: uppercase; color: var(--concrete); margin-bottom: 1rem;
 }
 .foot ul { list-style: none; display: grid; gap: 0.5rem; }
-.foot a { color: var(--muted-soft); font-size: 0.92rem; transition: color 0.12s; }
+.foot a { color: var(--muted); font-size: 0.92rem; transition: color 0.12s; }
 .foot a:hover { color: var(--accent-bright); }
-.foot-brand p { color: var(--muted-soft); font-size: 0.9rem; margin-top: 0.85rem; max-width: 320px; }
+.foot-brand p { color: var(--muted); font-size: 0.9rem; margin-top: 0.85rem; max-width: 320px; }
+/* Business name / address / phone block (Package 02) */
+.foot-contact {
+  font-style: normal; color: var(--muted); font-size: 0.9rem; line-height: 1.6;
+  margin-top: 1rem; max-width: 320px;
+}
+.foot-contact strong { color: var(--concrete); font-weight: 600; }
+.foot-contact a { color: var(--concrete-soft); }
 .foot-bottom {
   margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line);
   display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem;

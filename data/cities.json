@@ -3,108 +3,109 @@
     "slug": "chula-vista",
     "name": "Chula Vista",
     "region": "South Bay",
-    "blurb": "Chula Vista drivers deal with everything from parking-lot bumper damage near the Otay Ranch Center to highway-speed collisions on the 805 and 5. We route every situation to the right specialist."
+    "blurb": "Chula Vista drivers on the 805 and 5, or around the Otay Ranch Center, can contact Auto Body Fix about bumper, paint and collision damage."
   },
   {
     "slug": "national-city",
     "name": "National City",
     "region": "South Bay",
-    "blurb": "National City sits at the intersection of the 5, 805, and 54 — high traffic, frequent fender-benders, and a steady stream of cosmetic and collision work."
+    "blurb": "National City sits where the 5, 805 and 54 meet. Contact Auto Body Fix about bumper, paint or collision damage to your vehicle."
   },
   {
     "slug": "downtown-san-diego",
     "name": "Downtown San Diego",
     "region": "Central",
-    "blurb": "Downtown drivers see tight parking damage, rideshare scrapes, and traffic-light fender impacts. Cosmetic bumper work is the most common pathway here."
+    "blurb": "Downtown San Diego drivers dealing with parking damage, scrapes or a fender impact can contact Auto Body Fix to request a repair estimate."
   },
   {
     "slug": "el-cajon",
     "name": "El Cajon",
     "region": "East County",
-    "blurb": "El Cajon sees a wide mix of work — daily-driver paint repair, collision damage from the 8 and 67, and plenty of bumper scuffs from busy lots around Parkway Plaza."
+    "blurb": "El Cajon drivers near the 8 and 67, or around Parkway Plaza, can contact Auto Body Fix about paint, bumper and collision damage."
   },
   {
     "slug": "la-mesa",
     "name": "La Mesa",
     "region": "East County",
-    "blurb": "La Mesa drivers along the 8 corridor see a healthy mix of paint and bumper work. Sun-damaged clear coats and parking-lot dents top the list."
+    "blurb": "La Mesa drivers along the 8 corridor can contact Auto Body Fix about faded or peeling paint, bumper damage and dents."
   },
   {
     "slug": "santee",
     "name": "Santee",
     "region": "East County",
-    "blurb": "Santee combines daily-commute paint damage with occasional collision work from the 52 and 67. Specialists handle both ends."
+    "blurb": "Santee drivers near the 52 and 67 can contact Auto Body Fix about paint, bumper and collision damage."
   },
   {
     "slug": "lemon-grove",
     "name": "Lemon Grove",
     "region": "East County",
-    "blurb": "Lemon Grove drivers along the 94 and Broadway often need bumper repair and paint refinishing. We route both pathways to the right specialist."
+    "blurb": "Auto Body Fix&rsquo;s repair shop is here in Lemon Grove. Drivers along the 94 and Broadway can contact us about bumper, paint and collision damage.",
+    "location_note": "Our Auto Body Fix repair shop is located at 6580 Federal Blvd, Lemon Grove, CA 91945. Contact us at <a href=\"tel:+18582399921\" data-track=\"call_clicked\" class=\"accent\">(858) 239-9921</a> to discuss your vehicle damage and repair requirements."
   },
   {
     "slug": "spring-valley",
     "name": "Spring Valley",
     "region": "East County",
-    "blurb": "Spring Valley sees a mix of suburban parking damage and freeway-related collisions on the 94 and 125."
+    "blurb": "Spring Valley drivers near the 94 and 125 can contact Auto Body Fix about parking damage and collision damage."
   },
   {
     "slug": "mission-valley",
     "name": "Mission Valley",
     "region": "Central",
-    "blurb": "Mission Valley's mall traffic, hotel lots, and the 8 freeway combine to produce a constant flow of cosmetic damage — bumper, paint, and minor collision."
+    "blurb": "Mission Valley drivers around the shopping centers, hotels and the 8 freeway can contact Auto Body Fix about bumper, paint and minor collision damage."
   },
   {
     "slug": "kearny-mesa",
     "name": "Kearny Mesa",
     "region": "Central",
-    "blurb": "Kearny Mesa is dense with dealerships and service shops. Drivers here need fast, specialist-grade bumper and paint work without dealership pricing."
+    "blurb": "Kearny Mesa drivers can contact Auto Body Fix about bumper and paint damage, from scuffs and scratches to dented panels."
   },
   {
     "slug": "clairemont",
     "name": "Clairemont",
     "region": "Central",
-    "blurb": "Clairemont's residential streets and 805 access produce a mix of suburban paint and bumper damage with occasional collision work."
+    "blurb": "Clairemont drivers near the 805 can contact Auto Body Fix about paint, bumper and collision damage."
   },
   {
     "slug": "north-park",
     "name": "North Park",
     "region": "Central",
-    "blurb": "North Park has tight street parking and busy nightlife traffic. Bumper scuffs and door dings dominate, with the occasional rideshare-related collision."
+    "blurb": "North Park drivers dealing with street-parking scuffs, door dings or collision damage can contact Auto Body Fix to request an estimate."
   },
   {
     "slug": "pacific-beach",
     "name": "Pacific Beach",
     "region": "Coastal",
-    "blurb": "Pacific Beach drivers fight sun damage and salt air — plus the parking damage that comes with crowded streets. Paint refinish and bumper work lead the list."
+    "blurb": "Sun, salt air and crowded parking can all take a toll on paint and bumpers. Pacific Beach drivers can contact Auto Body Fix about paint refinishing and bumper repair."
   },
   {
     "slug": "mira-mesa",
     "name": "Mira Mesa",
     "region": "Central",
-    "blurb": "Mira Mesa's commuter traffic on the 805 and 15 means a steady mix of bumper damage and collision work. We route by damage type, not by shop convenience."
+    "blurb": "Mira Mesa drivers near the 805 and 15 can contact Auto Body Fix about bumper damage and collision damage."
   },
   {
     "slug": "poway",
     "name": "Poway",
     "region": "North County",
-    "blurb": "Poway drivers see suburban paint and bumper damage plus the occasional more serious collision on the 67. Specialist routing keeps repairs honest."
+    "blurb": "Poway drivers can contact Auto Body Fix about paint and bumper damage, or body damage after a collision."
   },
   {
     "slug": "escondido",
     "name": "Escondido",
     "region": "North County",
-    "blurb": "Escondido's freeway access on the 15 and 78 means a mix of high-speed collision work and the usual suburban paint and bumper jobs."
+    "blurb": "Escondido drivers near the 15 and 78 can contact Auto Body Fix about collision, paint and bumper damage."
   },
   {
     "slug": "carlsbad",
     "name": "Carlsbad",
     "region": "North County",
-    "blurb": "Carlsbad drivers see coastal sun-damaged paint plus a steady volume of cosmetic bumper work. Specialist refinishing and bumper repair lead here."
+    "blurb": "Carlsbad drivers can contact Auto Body Fix about sun-damaged paint, refinishing and bumper repair."
   },
   {
     "slug": "oceanside",
     "name": "Oceanside",
     "region": "North County",
-    "blurb": "Oceanside combines 5 and 78 freeway access with coastal weather and base-related traffic. Every repair pathway shows up here regularly."
+    "blurb": "Oceanside drivers near the 5 and 78 can contact Auto Body Fix about bumper, paint and collision damage."
   }
 ]
