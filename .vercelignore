@@ -1,0 +1,13 @@
+# Repository-only material: keep it out of the public static deployment.
+# (vercel.json serves the repo root, so without this every file is downloadable.)
+supabase/
+docs/
+scripts/
+templates/
+data/
+node_modules/
+package.json
+package-lock.json
+README.md
+.mcp.json
+.gitignore

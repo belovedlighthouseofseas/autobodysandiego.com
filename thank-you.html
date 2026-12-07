@@ -99,18 +99,27 @@
        expired markers get the neutral message above. If some photos failed to upload, say so.
        This is a display hint, not proof of a stored inquiry. */
     (function () {
-      var KEY = 'abf_estimate_confirmed', MAX_AGE = 30 * 60 * 1000, at = 0, photosFailed = 0;
+      var KEY = 'abf_estimate_confirmed', MAX_AGE = 30 * 60 * 1000, at = 0, photosFailed = 0, kind = 'estimate';
       try {
         var raw = sessionStorage.getItem(KEY) || '';
         var data = raw.charAt(0) === '{' ? JSON.parse(raw) : { at: Number(raw) };
         at = Number(data.at) || 0;
         photosFailed = Number(data.photosFailed) || 0;
+        if (data.kind === 'contact') kind = 'contact';
       } catch (e) {}
       var fresh = at > 0 && Date.now() - at >= 0 && Date.now() - at < MAX_AGE;
       if (!fresh) { try { sessionStorage.removeItem(KEY); } catch (e) {} return; }
       document.body.dataset.confirmed = 'true';
-      document.getElementById('ty-eyebrow').textContent = 'Request Received';
+      document.body.dataset.inquiryType = kind;
       var lead = document.getElementById('ty-lead');
+      if (kind === 'contact') {
+        /* General message from /contact (set by assets/contact-form.js after a confirmed save). */
+        document.getElementById('ty-eyebrow').textContent = 'Message Received';
+        lead.textContent =
+          'Your message has been received. Auto Body Fix will reply using the contact details you provided.';
+        return;
+      }
+      document.getElementById('ty-eyebrow').textContent = 'Request Received';
       if (photosFailed > 0) {
         document.body.dataset.photosIncomplete = 'true';
         lead.innerHTML = 'Your repair request has been received, but some photos could not be uploaded. ' +

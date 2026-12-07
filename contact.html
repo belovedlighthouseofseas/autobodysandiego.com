@@ -19,6 +19,9 @@
   <link rel="stylesheet" href="assets/styles.css">
   <script defer src="/_vercel/insights/script.js"></script>
   <script defer src="/assets/analytics.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/assets/supabase-config.js"></script>
+  <script defer src="/assets/contact-form.js"></script>
 </head>
 <body>
   <header class="cmd-bar">
@@ -97,21 +100,23 @@
             <p><strong style="color:var(--concrete);">Looking for your area?</strong> See <a href="/service-areas" class="accent">service areas &rarr;</a></p>
           </div>
         </div>
-        <!-- Form posts to FormSubmit. First submission triggers a one-click confirmation email to the recipient address; after that, submissions deliver normally. To hide the email from page source, swap to FormSubmit's hashed endpoint after the first confirmation. -->
-        <form class="quote-form" action="https://formsubmit.co/davidraymurillo@gmail.com" method="POST">
+        <!-- Saved by assets/contact-form.js to the Auto Body Fix inquiry database (Supabase) as a general contact message; the owner is emailed server-side. No third-party form service. -->
+        <noscript><p class="form-note form-noscript">This form needs JavaScript. You can call or text Auto Body Fix at <a href="tel:+18582399921" class="accent">(858) 239-9921</a> instead.</p></noscript>
+        <form class="quote-form" method="post" data-contact-form>
+          <div class="hp-field" aria-hidden="true"><label for="c-website">Leave this field empty</label><input id="c-website" name="company_website" type="text" tabindex="-1" autocomplete="off"></div>
           <div class="row">
             <div class="field">
               <label for="cname">Name</label>
-              <input id="cname" name="name" type="text" required autocomplete="name">
+              <input id="cname" name="name" type="text" required maxlength="200" autocomplete="name">
             </div>
             <div class="field">
               <label for="cemail">Email</label>
-              <input id="cemail" name="email" type="email" required autocomplete="email">
+              <input id="cemail" name="email" type="email" required maxlength="254" autocomplete="email">
             </div>
           </div>
           <div class="field">
             <label for="cphone">Phone (optional)</label>
-            <input id="cphone" name="phone" type="tel" autocomplete="tel">
+            <input id="cphone" name="phone" type="tel" maxlength="40" autocomplete="tel">
           </div>
           <div class="field">
             <label for="ctopic">What's this about?</label>
@@ -125,7 +130,7 @@
           </div>
           <div class="field">
             <label for="cmessage">Your message</label>
-            <textarea id="cmessage" name="message" rows="6" required placeholder="A few sentences is enough."></textarea>
+            <textarea id="cmessage" name="message" rows="6" required maxlength="5000" placeholder="A few sentences is enough."></textarea>
           </div>
           <button class="btn btn-primary btn-block btn-lg" type="submit">Send Message</button>
           <p class="form-note">For a repair estimate with photos, use the <a href="/get-a-quote" class="accent">estimate request form</a>.</p>

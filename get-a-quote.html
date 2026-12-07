@@ -94,10 +94,10 @@
           <h2 class="h2">Tell us about the damage.</h2>
           <p class="lead">Provide your contact information, vehicle details and a description of the damage. Additional information and photos help us better understand the repair. Name, phone, vehicle year, make and model, and damage type are required.</p>
         </div>
-        <!-- Form posts to FormSubmit. First submission triggers a one-click confirmation email to the recipient address; after that, submissions deliver normally. To hide the email from page source, swap to FormSubmit's hashed endpoint after the first confirmation. -->
-        <form class="quote-form" action="https://formsubmit.co/davidraymurillo@gmail.com" method="POST" enctype="multipart/form-data" data-estimate-form>
-          <input type="hidden" name="_next" value="https://autobodysandiego.com/thank-you">
-          <input type="hidden" name="_subject" value="New AutoBody SD Lead">
+        <!-- Saved by assets/quote-form.js to the Auto Body Fix inquiry database (Supabase); the owner is emailed server-side. No third-party form service. -->
+        <noscript><p class="form-note form-noscript">This form needs JavaScript. You can call or text Auto Body Fix at <a href="tel:+18582399921" class="accent">(858) 239-9921</a> instead.</p></noscript>
+        <form class="quote-form" method="post" enctype="multipart/form-data" data-estimate-form>
+          <div class="hp-field" aria-hidden="true"><label for="q-website">Leave this field empty</label><input id="q-website" name="company_website" type="text" tabindex="-1" autocomplete="off"></div>
 
           <!-- Section 1 — Contact -->
           <div class="form-section">
@@ -105,16 +105,16 @@
             <div class="row">
               <div class="field">
                 <label for="qname">Name</label>
-                <input id="qname" name="name" type="text" required autocomplete="name">
+                <input id="qname" name="name" type="text" required maxlength="200" autocomplete="name">
               </div>
               <div class="field">
                 <label for="qphone">Phone</label>
-                <input id="qphone" name="phone" type="tel" required autocomplete="tel">
+                <input id="qphone" name="phone" type="tel" required maxlength="40" autocomplete="tel">
               </div>
             </div>
             <div class="field">
               <label for="qemail">Email <span style="font-family: var(--serif); text-transform: none; letter-spacing: 0; color: var(--muted-soft);">(optional)</span></label>
-              <input id="qemail" name="email" type="email" autocomplete="email">
+              <input id="qemail" name="email" type="email" maxlength="254" autocomplete="email">
             </div>
             <div class="field">
               <label>Preferred contact method</label>
@@ -243,7 +243,7 @@
             <div class="form-section-title"><span class="num">07</span>What happened?</div>
             <div class="field">
               <label for="qnotes">Tell us about the damage</label>
-              <textarea id="qnotes" name="what_happened" rows="4" placeholder="Example: The rear bumper was hit in a parking lot. The bumper has a crack and paint damage on the right corner."></textarea>
+              <textarea id="qnotes" name="what_happened" rows="4" maxlength="5000" placeholder="Example: The rear bumper was hit in a parking lot. The bumper has a crack and paint damage on the right corner."></textarea>
             </div>
           </div>
 

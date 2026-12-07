@@ -16,8 +16,8 @@ Funnel stages and where each is measured:
 | Page view | Vercel Analytics automatic page views | Yes, for traffic |
 | Contact attempt (call / text) | `call_clicked`, `text_clicked` | No — a tap on a link only |
 | Estimate form engagement | `quote_form_started`, `damage_type_selected`, `photo_upload_clicked` | No |
-| Submission attempt | `quote_submit_attempted` | No |
-| **Inquiry received** | **`leads` row** (mirrored by `quote_form_submitted`) | **Yes — the lead row** |
+| Submission attempt | `quote_submit_attempted`, `contact_submit_attempted` | No |
+| **Inquiry received** | **`leads` row** (mirrored by `quote_form_submitted` / `contact_form_submitted`; `inquiry_type` tells estimates from general messages) | **Yes — the lead row** |
 | Qualified lead / booked / completed repair | Not tracked on the website (admin dashboard / shop records) | — |
 
 ## Delivery
@@ -36,9 +36,11 @@ Funnel stages and where each is measured:
 | `quote_form_started` | `assets/analytics.js` | First `focusin` inside `form[data-estimate-form]` on `/get-a-quote` | **Once per page load** | none | Engagement |
 | `damage_type_selected` | `assets/analytics.js` | `change` on a damage-type radio (`.damage-card-radio input`) | Once per actual change of selection | `damage_type`: the option label (e.g. `"Paint damage"`) | Engagement |
 | `photo_upload_clicked` | `assets/analytics.js` | First click or focus on the photo file input | **Once per page load** | none | Engagement only — **not** an uploaded photo |
-| `quote_submit_attempted` | `assets/quote-form.js` | A submit that passed browser validation and enters the submission process (repeat submits while one is in progress are ignored) | Once per real attempt | `path`: `"supabase"` or `"formsubmit_fallback"` | Attempt |
+| `quote_submit_attempted` | `assets/quote-form.js` | A submit that passed browser validation and enters the submission process (repeat submits while one is in progress are ignored) | Once per real attempt | `path`: `"supabase"`, or `"unavailable"` when the Supabase library did not load and nothing could be sent (R1.2; `"formsubmit_fallback"` existed before R1.2) | Attempt |
 | `quote_form_submitted` | `assets/quote-form.js` | **Only after** Supabase confirms the `leads` insert succeeded | Once per saved lead | `damage_type` (enum, e.g. `bumper`), `city` (dropdown value or null), `photos_attached` (count), `photos_uploaded` (count) | **Confirmed outcome** (mirrors a saved lead row) |
-| `thank_you_page_viewed` | `assets/analytics.js` | Thank-you page initialization (`<body data-page-event="thank_you_page_viewed">`) | **Exactly once per page load** — clicks on the page never fire it | `confirmed`: `true` only if this browser session completed a confirmed save in the last 30 min; `photos_incomplete`: `true` if that save had photo uploads fail | Page signal — **not** proof of a received inquiry |
+| `thank_you_page_viewed` | `assets/analytics.js` | Thank-you page initialization (`<body data-page-event="thank_you_page_viewed">`) | **Exactly once per page load** — clicks on the page never fire it | `confirmed`: `true` only if this browser session completed a confirmed save in the last 30 min; `photos_incomplete`: `true` if that save had photo uploads fail; `inquiry_type`: `"estimate"` / `"contact"` when confirmed, else null (R1.2) | Page signal — **not** proof of a received inquiry |
+| `contact_submit_attempted` | `assets/contact-form.js` (R1.2) | A valid `/contact` submission starts (repeat submits ignored) | Once per real attempt | `path`: `"supabase"` or `"unavailable"` | Attempt |
+| `contact_form_submitted` | `assets/contact-form.js` (R1.2) | **Only after** Supabase confirms the `leads` insert (`inquiry_type = 'contact'`) | Once per saved message | `topic`: one of the four dropdown labels, or `"none"` | **Confirmed outcome** |
 | `call_or_text_clicked` | — | **Retired in Package 02** (its only button became separate call and text buttons) | — | — | — |
 
 ### Photo upload: engagement vs. success
@@ -74,6 +76,7 @@ Funnel stages and where each is measured:
 | Package 03 | New `quote_submit_attempted` | No history before R1 |
 | Package 03 | `quote_form_started` no longer re-fires on each submit; `damage_type_selected` no longer fires 2 extra valueless events per click; `photo_upload_clicked` no longer fires per click | All three were **inflated** before R1 |
 | R1 hardening | Confirmation indicator cleared when a new submission starts; partial photo-upload failures disclosed on the thank-you page; `photos_incomplete` added to `thank_you_page_viewed` | None (new properties) |
+| R1.2 | Contact form moved from FormSubmit to the `leads` table (`inquiry_type='contact'`); new `contact_submit_attempted` / `contact_form_submitted`; estimate form `formsubmit_fallback` path replaced by `unavailable` (nothing sent, customer told to call/text) | No contact-message history before R1.2 (FormSubmit never delivered) |
 | Package 03 | Repeat submits while one is in flight are ignored (before: 5 rapid submits → 5 lead rows in testing) | Historical `leads` may contain **duplicate rows** from double submits; de-duplicate by phone + timestamp when reviewing old data |
 
 Historical analytics data was not altered.

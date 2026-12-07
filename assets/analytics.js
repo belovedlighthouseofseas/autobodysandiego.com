@@ -13,8 +13,11 @@
  *                             (engagement only; uploads are counted on quote_form_submitted)
  *   quote_submit_attempted  — fired by assets/quote-form.js when a valid submission starts
  *   quote_form_submitted    — fired by assets/quote-form.js ONLY after the lead row is saved
+ *   contact_submit_attempted — fired by assets/contact-form.js when a contact message starts (R1.2)
+ *   contact_form_submitted  — fired by assets/contact-form.js ONLY after the message is saved (R1.2)
  *   thank_you_page_viewed   — once per thank-you page load; `confirmed` says whether the
- *                             visit followed a confirmed save in this browser session
+ *                             visit followed a confirmed save in this browser session;
+ *                             `inquiry_type` (estimate | contact) is set only when confirmed
  *
  * Package 03 change (2026-12): the old generic binding attached click handlers to ANY
  * element with data-track — including <body>, containers and the submit button — which
@@ -85,6 +88,7 @@
     track('thank_you_page_viewed', {
       confirmed: body.dataset.confirmed === 'true',
       photos_incomplete: body.dataset.photosIncomplete === 'true',
+      inquiry_type: body.dataset.inquiryType || null,
     });
   }
 })();

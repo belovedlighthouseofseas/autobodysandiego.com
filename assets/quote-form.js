@@ -8,11 +8,18 @@
  * Lead row schema lives in public.leads. RLS allows anon INSERTs but
  * restricts SELECT/UPDATE to the admin email allowlist.
  *
- * Falls back gracefully:
- *   - If Supabase JS hasn't loaded, the form still submits to its action
- *     attribute (currently a FormSubmit URL — preserved as a safety net).
+ * Failure handling:
+ *   - If Supabase JS hasn't loaded, nothing is sent and the customer is told to
+ *     call or text (R1.2 removed the never-activated FormSubmit fallback, which
+ *     silently lost requests).
  *   - If photo upload fails, the lead row still gets inserted minus those
  *     photos — the user is not blocked from submitting.
+ *   - A filled-in spam trap field (company_website) is silently dropped.
+ *
+ * The owner email notification is sent server-side by the database (R1.2,
+ * supabase/migrations/20261206000000_r1_2_inquiry_notifications.sql), never from
+ * the browser. inquiry_type is deliberately not sent: the column default
+ * ('estimate') applies.
  */
 (function () {
   // Map free-text radio values from the form to lead-table enum values.
@@ -99,17 +106,26 @@
     // request, so it cannot vouch for this one if it fails or goes through the fallback.
     clearConfirmation();
 
-    var sb = window.initSupabase && window.initSupabase();
-    if (!sb) {
-      // Supabase JS unavailable: let the browser post the form to its action attribute
-      // (FormSubmit fallback). The thank-you page will show its neutral message, because
-      // this path cannot confirm that anything was saved.
-      form.dataset.submitting = 'true';
-      trackEvent('quote_submit_attempted', { path: 'formsubmit_fallback' });
+    event.preventDefault();
+
+    // Spam trap: people never see this field. Bots that fill it get no record and no email.
+    if (pickValue(form, 'company_website')) {
+      window.location.href = '/thank-you';
       return;
     }
 
-    event.preventDefault();
+    var sb = window.initSupabase && window.initSupabase();
+    if (!sb) {
+      // Supabase JS unavailable (blocked or offline): nothing can be saved, so say so.
+      trackEvent('quote_submit_attempted', { path: 'unavailable' });
+      setStatus(
+        form,
+        'We could not send your estimate request. Please try again, or call or text Auto Body Fix at (858) 239-9921.',
+        true
+      );
+      return;
+    }
+
     form.dataset.submitting = 'true';
     trackEvent('quote_submit_attempted', { path: 'supabase' });
     var submitBtn = form.querySelector('button[type="submit"]');
@@ -256,7 +272,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('form.quote-form').forEach(function (form) {
+    document.querySelectorAll('form.quote-form[data-estimate-form]').forEach(function (form) {
       form.addEventListener('submit', handleSubmit);
       setupPhotoPreview(form);
     });

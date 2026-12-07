@@ -88,6 +88,34 @@
     drivableLabel: function (d) {
       return { yes: 'Yes', no: 'No', not_sure: 'Not sure' }[d] || d || '—';
     },
+    // R1.2: estimate requests vs general contact messages (rows from before R1.2 have no
+    // inquiry_type until the migration runs; they are all estimates).
+    isContact: function (lead) {
+      return !!lead && lead.inquiry_type === 'contact';
+    },
+    inquiryLabel: function (lead) {
+      return window.AdminFmt.isContact(lead) ? 'General contact' : 'Repair estimate';
+    },
+    // R1.2: owner email notification state from public.lead_notifications.
+    // 'sent' means the email provider accepted it, not that it reached the inbox.
+    notifyLabel: function (n) {
+      if (!n) return '';
+      if (n.status === 'pending' && n.deferred_reason) return 'Email queued (sending limit)';
+      return {
+        pending: 'Email queued',
+        sending: 'Email sending',
+        sent: 'Email sent',
+        failed: 'Email failed',
+        needs_review: 'Email unconfirmed',
+        suppressed: 'No email (before activation)',
+      }[n.status] || n.status;
+    },
+    notifyChip: function (n) {
+      if (!n) return '';
+      var safe = String(n.status).replace(/[^a-z_]/g, '');
+      return '<span class="notify-chip notify-' + safe + '" title="Owner email notification">' +
+        window.AdminFmt.notifyLabel(n) + '</span>';
+    },
     vehicleString: function (lead) {
       var parts = [lead.vehicle_year, lead.vehicle_make, lead.vehicle_model].filter(Boolean);
       return parts.join(' ') || '—';

@@ -107,6 +107,7 @@
       var STATUSES = ['all', 'new', 'contacted', 'need_more_photos', 'needs_inspection', 'quoted', 'scheduled', 'won', 'lost', 'bad_lead', 'out_of_area'];
       var currentFilter = 'all';
       var allLeads = [];
+      var notifyByLead = {}; // R1.2: lead_id -> lead_notifications row
 
       function statusCount(rows, status) {
         return rows.reduce(function (acc, r) { return acc + (r.status === status ? 1 : 0); }, 0);
@@ -131,7 +132,7 @@
         var weekAgo = new Date(Date.now() - 7 * 86400 * 1000);
         var week = allLeads.filter(function (r) { return new Date(r.created_at) > weekAgo; }).length;
         document.getElementById('stat-week').textContent = week;
-        document.getElementById('stat-damage').innerHTML = topCounterHtml(allLeads, 'damage_type', window.AdminFmt.damageLabel);
+        document.getElementById('stat-damage').innerHTML = topCounterHtml(allLeads.filter(function (r) { return !window.AdminFmt.isContact(r); }), 'damage_type', window.AdminFmt.damageLabel);
         document.getElementById('stat-city').innerHTML = topCounterHtml(allLeads, 'city');
         var openCount = allLeads.filter(function (r) {
           return r.status !== 'won' && r.status !== 'lost' && r.status !== 'bad_lead';
@@ -205,9 +206,12 @@
             '<td><span class="name">' + escape(lead.name || 'Unknown') + '</span>' +
               (isFresh ? '<span class="fresh-chip">New</span>' : '') +
               (photoCount > 0 ? '<span class="photo-chip">' + photoCount + ' photo' + (photoCount === 1 ? '' : 's') + '</span>' : '') +
+              window.AdminFmt.notifyChip(notifyByLead[lead.id]) +
               '<span class="meta">' + escape(window.AdminFmt.vehicleString(lead)) +
               (lead.phone ? ' &middot; ' + escape(lead.phone) : '') + '</span></td>' +
-            '<td><span class="damage-badge">' + escape(window.AdminFmt.damageLabel(lead.damage_type)) + '</span></td>' +
+            '<td>' + (window.AdminFmt.isContact(lead)
+              ? '<span class="damage-badge inquiry-contact">General contact</span>'
+              : '<span class="damage-badge">' + escape(window.AdminFmt.damageLabel(lead.damage_type)) + '</span>') + '</td>' +
             '<td>' + escape(lead.city || '—') + '</td>' +
             '<td>' + window.AdminFmt.statusBadge(lead.status) + '</td>' +
             '<td><span class="when">' + escape(window.AdminFmt.relativeDate(lead.created_at)) + '</span></td>' +
@@ -274,6 +278,12 @@
           return;
         }
         allLeads = r.data || [];
+        // R1.2: owner email status per lead. Optional — if the table does not exist yet
+        // (migration not applied) or the query fails, the list simply shows no chips.
+        try {
+          var nr = await sb.from('lead_notifications').select('lead_id, status, accepted_at, attempts, deferred_reason');
+          if (!nr.error && nr.data) nr.data.forEach(function (n) { notifyByLead[n.lead_id] = n; });
+        } catch (e) { /* notifications unavailable */ }
         renderStats();
         renderFilters();
         renderTable();

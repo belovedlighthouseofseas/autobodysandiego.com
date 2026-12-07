@@ -558,6 +558,12 @@ section + section { border-top: 1px solid var(--line); }
   font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.1em;
   color: var(--muted-soft); margin-top: 0.4rem;
 }
+/* R1.2: spam trap field, invisible to people and screen readers; bots that fill it are ignored. */
+.hp-field {
+  position: absolute !important; left: -10000px; top: auto;
+  width: 1px; height: 1px; overflow: hidden;
+}
+.form-noscript { color: var(--concrete); margin-bottom: 1rem; }
 
 /* ============================================================
    PAGE HEADER (interior pages)

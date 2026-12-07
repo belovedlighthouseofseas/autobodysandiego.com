@@ -313,6 +313,21 @@
   border: 1px solid var(--line);
 }
 
+/* R1.2: general contact messages + owner email notification state */
+.damage-badge.inquiry-contact {
+  color: #6cd2ff; border-color: rgba(108,210,255,0.45); background: rgba(108,210,255,0.06);
+}
+.notify-chip {
+  display: inline-block; margin-left: 0.4rem; padding: 0.1rem 0.45rem;
+  border-radius: var(--radius); border: 1px solid var(--line);
+  font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted-soft); vertical-align: middle;
+}
+.notify-chip.notify-sent { color: #5ee5a4; border-color: rgba(94,229,164,0.45); }
+.notify-chip.notify-pending, .notify-chip.notify-sending { color: #ffc861; border-color: rgba(255,200,97,0.45); }
+.notify-chip.notify-failed, .notify-chip.notify-needs_review { color: var(--danger-bright); border-color: var(--danger-bright); }
+.notify-chip.notify-suppressed { color: var(--muted); border-color: rgba(255,255,255,0.18); }
+
 .empty-state {
   padding: 4.5rem 2rem; text-align: center;
   color: var(--muted);

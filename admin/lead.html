@@ -58,8 +58,16 @@
         // Opens Gmail web compose with To, Subject, and Body pre-filled.
         // Works on desktop browsers signed into Gmail. Falls back to mailto: if Gmail isn't the user's default.
         if (!lead.email) return null;
-        var subject = 'Your AutoBody San Diego repair request';
-        var body = [
+        var isContact = window.AdminFmt.isContact(lead);
+        var subject = isContact ? 'Your message to Auto Body Fix' : 'Your AutoBody San Diego repair request';
+        var body = (isContact ? [
+          'Hi ' + (lead.name || 'there') + ',',
+          '',
+          'Thanks for contacting Auto Body Fix.',
+          '',
+          '',
+          '— Auto Body Fix',
+        ] : [
           'Hi ' + (lead.name || 'there') + ',',
           '',
           'Thanks for sending photos of your ' + window.AdminFmt.vehicleString(lead) + '. ' +
@@ -67,7 +75,7 @@
           '',
           '',
           '— AutoBody San Diego',
-        ].join('\n');
+        ]).join('\n');
         var u = new URL('https://mail.google.com/mail/');
         u.searchParams.set('view', 'cm');
         u.searchParams.set('fs', '1');
@@ -79,6 +87,11 @@
 
       function buildMailtoUrl(lead) {
         if (!lead.email) return null;
+        if (window.AdminFmt.isContact(lead)) {
+          return 'mailto:' + encodeURIComponent(lead.email) +
+            '?subject=' + encodeURIComponent('Your message to Auto Body Fix') +
+            '&body=' + encodeURIComponent('Hi ' + (lead.name || 'there') + ',\n\nThanks for contacting Auto Body Fix.\n\n— Auto Body Fix');
+        }
         var subject = encodeURIComponent('Your AutoBody San Diego repair request');
         var body = encodeURIComponent(
           'Hi ' + (lead.name || 'there') + ',\n\nThanks for sending photos of your ' +
@@ -125,10 +138,24 @@
         }).join('');
       }
 
-      function render(lead, photos) {
+      function notifyRow(n) {
+        // R1.2: owner email notification. 'Email sent' = accepted by the email provider.
+        if (n === undefined) return '<dt>Owner email</dt><dd class="empty">Not available</dd>';
+        if (n === null) return '<dt>Owner email</dt><dd class="empty">None (inquiry received before email notifications)</dd>';
+        var detail = window.AdminFmt.notifyLabel(n);
+        if (n.status === 'sent' && n.accepted_at) detail += ' &middot; ' + escape(window.AdminFmt.absoluteDate(n.accepted_at));
+        if (n.attempts > 1 || n.status === 'failed' || n.status === 'needs_review') detail += ' &middot; ' + escape(n.attempts) + ' attempt' + (n.attempts === 1 ? '' : 's');
+        if (n.status === 'needs_review') detail += '<br><span style="color:var(--muted-soft);font-size:0.8rem;">The email may or may not have arrived. Check your inbox; it was not re-sent to avoid a duplicate.</span>';
+        if (n.status !== 'sent' && n.status !== 'suppressed' && n.last_error) detail += '<br><span style="color:var(--muted-soft);font-size:0.8rem;">' + escape(n.last_error) + '</span>';
+        return '<dt>Owner email</dt><dd>' + detail + '</dd>';
+      }
+
+      function render(lead, photos, notification) {
+        var isContact = window.AdminFmt.isContact(lead);
         var html = '<div class="admin-page-head">' +
           '<div><h1>' + escape(lead.name || 'Unknown') + '</h1>' +
-          '<p>' + window.AdminFmt.statusBadge(lead.status) +
+          '<p><span class="damage-badge' + (isContact ? ' inquiry-contact' : '') + '">' + escape(window.AdminFmt.inquiryLabel(lead)) + '</span> ' +
+          window.AdminFmt.statusBadge(lead.status) +
           '  &nbsp;Received ' + escape(window.AdminFmt.absoluteDate(lead.created_at)) + '</p></div>' +
           '</div>';
 
@@ -144,15 +171,21 @@
           '<dt>Prefers</dt><dd>' + escape(window.AdminFmt.contactLabel(lead.preferred_contact)) + '</dd>' +
         '</dl></div>';
 
-        html += '<div class="detail-card"><h2>Vehicle &amp; Damage</h2><dl class="kv">' +
-          '<dt>Vehicle</dt>' + fieldOrEmpty(window.AdminFmt.vehicleString(lead)) +
-          '<dt>City</dt>' + fieldOrEmpty(lead.city) +
-          '<dt>Damage type</dt><dd>' + escape(window.AdminFmt.damageLabel(lead.damage_type)) + '</dd>' +
-          '<dt>Pay type</dt><dd>' + escape(window.AdminFmt.payLabel(lead.pay_type)) + '</dd>' +
-          '<dt>Drivable</dt><dd>' + escape(window.AdminFmt.drivableLabel(lead.drivable)) + '</dd>' +
-        '</dl></div>';
+        if (isContact) {
+          html += '<div class="detail-card"><h2>General Contact</h2><dl class="kv">' +
+            '<dt>Topic</dt>' + fieldOrEmpty(lead.contact_topic) +
+          '</dl></div>';
+        } else {
+          html += '<div class="detail-card"><h2>Vehicle &amp; Damage</h2><dl class="kv">' +
+            '<dt>Vehicle</dt>' + fieldOrEmpty(window.AdminFmt.vehicleString(lead)) +
+            '<dt>City</dt>' + fieldOrEmpty(lead.city) +
+            '<dt>Damage type</dt><dd>' + escape(window.AdminFmt.damageLabel(lead.damage_type)) + '</dd>' +
+            '<dt>Pay type</dt><dd>' + escape(window.AdminFmt.payLabel(lead.pay_type)) + '</dd>' +
+            '<dt>Drivable</dt><dd>' + escape(window.AdminFmt.drivableLabel(lead.drivable)) + '</dd>' +
+          '</dl></div>';
+        }
 
-        html += '<div class="detail-card"><h2>What Happened</h2>';
+        html += '<div class="detail-card"><h2>' + (isContact ? 'Message' : 'What Happened') + '</h2>';
         if (lead.what_happened) {
           html += '<div class="what-happened">' + escape(lead.what_happened) + '</div>';
         } else {
@@ -160,7 +193,7 @@
         }
         html += '</div>';
 
-        html += '<div class="detail-card"><h2>Photos (' + photos.length + ')</h2>';
+        if (!isContact || photos.length) html += '<div class="detail-card"><h2>Photos (' + photos.length + ')</h2>';
         if (photos.length) {
           html += '<div class="photo-grid">';
           photos.forEach(function (p) {
@@ -168,10 +201,10 @@
               '<img src="' + p.url + '" alt="Damage photo" loading="lazy"></a></div>';
           });
           html += '</div>';
-        } else {
+        } else if (!isContact) {
           html += '<p style="color:var(--muted-soft);font-style:italic;">No photos uploaded.</p>';
         }
-        html += '</div>';
+        if (!isContact || photos.length) html += '</div>';
 
         html += '</div>'; // /left column
 
@@ -209,6 +242,8 @@
 
         html += '<div class="detail-card"><h2>Lead Metadata</h2><dl class="kv">' +
           '<dt>Lead ID</dt><dd style="font-family: var(--mono); font-size: 0.78rem; word-break: break-all;">' + escape(lead.id) + '</dd>' +
+          '<dt>Type</dt><dd>' + escape(window.AdminFmt.inquiryLabel(lead)) + '</dd>' +
+          notifyRow(notification) +
           '<dt>Source</dt>' + fieldOrEmpty(lead.source_url) +
           '<dt>Created</dt><dd>' + escape(window.AdminFmt.absoluteDate(lead.created_at)) + '</dd>' +
           '<dt>Updated</dt><dd>' + escape(window.AdminFmt.absoluteDate(lead.updated_at)) + '</dd>' +
@@ -270,7 +305,15 @@
           return;
         }
         var photos = await loadPhotos(r.data.photo_paths);
-        render(r.data, photos);
+        // R1.2: notification state. undefined = unavailable (table missing / error), null = none.
+        var notification;
+        try {
+          var nr = await sb.from('lead_notifications')
+            .select('status, attempts, accepted_at, last_error, deferred_reason')
+            .eq('lead_id', r.data.id).eq('kind', 'new_inquiry').maybeSingle();
+          notification = nr.error ? undefined : (nr.data || null);
+        } catch (e) { notification = undefined; }
+        render(r.data, photos, notification);
       }
 
       init();

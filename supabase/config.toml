@@ -1,0 +1,7 @@
+# Supabase CLI settings for this repo (only the parts R1.2 relies on).
+project_id = "opwpvpxgjgdnfckhxzyu"
+
+# Called only by the database via pg_net with the x-lead-notify-secret header,
+# so Supabase JWT verification is off for this one function.
+[functions.notify-new-inquiry]
+verify_jwt = false
