@@ -192,6 +192,11 @@ section + section { border-top: 1px solid var(--line); }
 }
 .cmd-nav > a:hover, .cmd-nav > a.active, .cmd-nav-toggle:hover { color: var(--accent-bright); }
 .cmd-nav .btn { margin-left: 0.5rem; }
+/* The plain-link reset above (.cmd-nav > a) also matched the header CTA and removed
+   its button styling; restore it for buttons in the nav. */
+.cmd-nav > a.btn { padding: 0.55rem 1rem; font-family: var(--display); font-weight: 600; font-size: 0.85rem; border: 1px solid transparent; }
+.cmd-nav > a.btn-primary { background: var(--accent); color: #fff; box-shadow: 0 6px 20px var(--accent-glow); }
+.cmd-nav > a.btn-primary:hover { background: var(--accent-bright); color: #fff; }
 
 /* Header phone (Package 02): full number on wide screens, icon + "Call" when space is tight */
 .cmd-phone {
