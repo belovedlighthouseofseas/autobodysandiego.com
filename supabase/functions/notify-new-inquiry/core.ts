@@ -197,19 +197,21 @@ export function buildEmail(lead: Lead, cfg: Config): EmailMessage {
 }
 
 // ---------------------------------------------------------------------------
-// R1.3 HTML presentation. Table layout + inline styles for Gmail/Outlook/Apple Mail;
-// one <style> block only adds mobile stacking (clients that drop it still render the
-// desktop layout readably). Every dynamic value passes through escapeHtml; links are
+// R1.3 HTML presentation (owner reference design: dark automotive hero, white
+// details card). Table layout + inline styles for Gmail/Outlook/Apple Mail; one
+// <style> block only adds mobile stacking, so clients that drop it still render the
+// desktop layout readably. Every dynamic value passes through escapeHtml; links are
 // built only from a digits-only tel:, an isEmail()-validated mailto: and the
-// UUID-validated admin URL. The logo is decorative: its alt text carries the brand
-// when images are blocked, and nothing else depends on images.
+// UUID-validated admin URL. Images (hero art, lockup, icons) are decorative and served
+// from <siteUrl>/assets/email/: the hero has a solid navy fallback, the lockup's alt
+// text carries the brand, and icons have empty alt text, so the email reads fully
+// with images blocked. No customer photo is ever embedded or linked.
 // ---------------------------------------------------------------------------
-const C = {
-  page: '#05070a', card: '#0b0f14', panel: '#11161d', line: '#1b2230', lineBright: '#2a3242',
-  text: '#f2f4f7', soft: '#dde3ea', muted: '#9aa4b2', faint: '#6b7585', accent: '#009dff', deep: '#0057d9',
-};
 const FONT = `'Segoe UI',Roboto,'Helvetica Neue',Helvetica,Arial,sans-serif`;
-const MONO = `'SFMono-Regular',Menlo,Consolas,'Liberation Mono',monospace`;
+const C = {
+  navy: '#050d1a', navy2: '#0a1a2e', barLine: '#1d3a5c', blue: '#1a8cff', blueDeep: '#0057d9', blueText: '#1a73e8',
+  ink: '#16202e', body: '#2b3646', muted: '#5f6b7a', zebra: '#f3f6fa', line: '#e3e8ef', note: '#eaf3fc', page: '#e9edf2',
+};
 
 interface View {
   isContact: boolean; subject: string; heading: string; adminUrl: string; message: string; messageLabel: string;
@@ -217,133 +219,144 @@ interface View {
   reference: string; siteUrl: string; sourceSite: string;
 }
 
-function eyebrow(textValue: string, color: string = C.accent): string {
-  return `<p style="margin:0;font-family:${MONO};font-size:11px;line-height:16px;letter-spacing:2px;text-transform:uppercase;color:${color};font-weight:bold;">${escapeHtml(textValue)}</p>`;
+const ROW_ICON: Record<string, string> = {
+  'Inquiry type': 'tag', 'Name': 'user', 'Phone': 'phone', 'Email': 'mail', 'Preferred contact': 'chat', 'Topic': 'tag',
+  'Vehicle': 'car', 'City': 'pin', 'Damage category': 'damage', 'Payment / insurance': 'shield', 'Drivable': 'check',
+  'Photos uploaded': 'image', 'Submitted': 'calendar', 'Source': 'link',
+};
+
+function img(base: string, file: string, size: number, alt = ''): string {
+  return `<img src="${escapeHtml(base)}/assets/email/${file}" width="${size}" height="${size}" alt="${escapeHtml(alt)}" style="display:block;border:0;outline:none;width:${size}px;height:${size}px;">`;
 }
 
-function valueCell(key: string, v: string): string {
+function valueHtml(key: string, v: string, siteUrl: string): string {
   const safe = escapeHtml(v);
-  const link = `color:${C.accent};text-decoration:none;font-weight:600;`;
+  const link = `color:${C.blueText};text-decoration:underline;`;
   if (key === 'Phone') {
     const digits = v.replace(/[^\d+]/g, '');
     return digits ? `<a href="tel:${escapeHtml(digits)}" style="${link}">${safe}</a>` : safe;
   }
   if (key === 'Email' && isEmail(v)) return `<a href="mailto:${escapeHtml(v)}" style="${link}">${safe}</a>`;
+  if (key === 'Source') return safe.replace('.com/', '.com/<wbr>'); // break after the domain, not mid-word
   return safe;
 }
 
-function section(title: string, keys: string[], rows: Map<string, string>): string {
-  const present = keys.filter((k) => rows.has(k));
-  if (!present.length) return '';
-  const body = present.map((k, i) => {
-    const border = i < present.length - 1 ? `border-bottom:1px solid ${C.line};` : '';
-    return `<tr><td class="lbl" width="38%" style="padding:11px 12px 11px 0;${border}font-family:${FONT};font-size:13px;line-height:19px;color:${C.muted};vertical-align:top;">${escapeHtml(k)}</td>` +
-      `<td class="val" style="padding:11px 0;${border}font-family:${FONT};font-size:15px;line-height:21px;color:${C.text};vertical-align:top;word-break:break-word;">${valueCell(k, rows.get(k)!)}</td></tr>`;
+/** "Sat, Dec 12, 2026, 11:42 AM PST" -> "Dec 12, 11:42 AM" for the compact summary bar. */
+function shortWhen(full: string): string {
+  return full.replace(/^[A-Za-z]{3}, /, '').replace(/, \d{4},/, ',').replace(/ [A-Z]{2,4}$/, '');
+}
+
+function detailRows(keys: string[], v: View): string {
+  const present = keys.filter((k) => v.rows.has(k));
+  return present.map((k, i) => {
+    const bg = i % 2 === 0 ? `background:${C.zebra};` : '';
+    return `<tr><td width="26" valign="top" style="${bg}padding:9px 0 9px 10px;border-radius:6px 0 0 6px;">${img(v.siteUrl, `i-r-${ROW_ICON[k] ?? 'tag'}.png`, 20)}</td>` +
+      `<td class="dl" width="118" valign="top" style="${bg}padding:10px 8px;font-family:${FONT};font-size:13px;line-height:18px;font-weight:700;color:${C.ink};">${escapeHtml(k)}</td>` +
+      `<td valign="top" style="${bg}padding:10px 10px 10px 0;border-radius:0 6px 6px 0;font-family:${FONT};font-size:13px;line-height:18px;color:${C.body};word-break:break-word;">${valueHtml(k, v.rows.get(k)!, v.siteUrl)}</td></tr>` +
+      `<tr><td colspan="3" height="4" style="height:4px;line-height:4px;font-size:0;">&nbsp;</td></tr>`;
   }).join('');
-  return `<tr><td class="px" style="padding:0 32px 18px;">` +
-    `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="${C.panel}" style="background:${C.panel};border:1px solid ${C.line};border-left:3px solid ${C.accent};border-radius:6px;">` +
-    `<tr><td style="padding:16px 20px 4px;">${eyebrow(title)}</td></tr>` +
-    `<tr><td style="padding:0 20px 6px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">${body}</table></td></tr>` +
-    `</table></td></tr>`;
 }
 
-function tile(labelText: string, value: string, width: string): string {
-  const shown = value
-    ? `<span style="color:${C.text};">${escapeHtml(value)}</span>`
-    : `<span style="color:${C.faint};">Not provided</span>`;
-  return `<td class="tile" width="${width}" valign="top" style="padding:0 4px;">` +
-    `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="${C.panel}" style="background:${C.panel};border:1px solid ${C.line};border-radius:6px;">` +
-    `<tr><td style="padding:14px 14px 13px;">${eyebrow(labelText, C.muted)}` +
-    `<p style="margin:6px 0 0;font-family:${FONT};font-size:15px;line-height:20px;font-weight:600;word-break:break-word;">${shown}</p></td></tr></table></td>`;
+function summaryCell(v: View, icon: string, labelText: string, value: string, last: boolean): string {
+  const border = last ? '' : `border-right:1px solid ${C.barLine};`;
+  const shown = value ? escapeHtml(value) : '<span style="color:#7f93a8;font-weight:400;">Not provided</span>';
+  return `<td class="sc" width="25%" valign="middle" style="${border}padding:14px 12px;">` +
+    `<table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr>` +
+    `<td valign="middle" style="padding-right:10px;">${img(v.siteUrl, `i-s-${icon}.png`, 30)}</td>` +
+    `<td valign="middle"><p style="margin:0;font-family:${FONT};font-size:9px;line-height:12px;letter-spacing:1.6px;text-transform:uppercase;color:#a9bdd2;font-weight:700;">${escapeHtml(labelText)}</p>` +
+    `<p style="margin:3px 0 0;font-family:${FONT};font-size:13px;line-height:17px;color:#ffffff;font-weight:700;">${shown}</p></td>` +
+    `</tr></table></td>`;
 }
 
-function button(href: string, labelText: string, primary: boolean): string {
-  const style = primary
-    ? `background:${C.accent};border:1px solid ${C.accent};color:#ffffff;`
-    : `background:${C.card};border:1px solid ${C.lineBright};color:${C.text};`;
-  return `<a href="${escapeHtml(href)}" style="${style}display:inline-block;font-family:${FONT};font-size:14px;line-height:20px;font-weight:700;letter-spacing:.3px;text-decoration:none;padding:12px 22px;border-radius:4px;">${escapeHtml(labelText)}</a>`;
+function heading2(textValue: string): string {
+  return `<table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr>` +
+    `<td style="font-family:${FONT};font-size:13px;line-height:18px;letter-spacing:2.4px;text-transform:uppercase;color:${C.ink};font-weight:800;padding-right:14px;">${escapeHtml(textValue)}</td>` +
+    `<td valign="middle"><table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr><td width="48" height="3" bgcolor="${C.blue}" style="width:48px;height:3px;line-height:3px;font-size:0;background:${C.blue};border-radius:2px;">&nbsp;</td></tr></table></td>` +
+    `</tr></table>`;
 }
 
 function renderHtml(v: View): string {
   const r = v.rows;
-  const kind = v.isContact ? 'General contact' : 'Repair estimate';
   const name = r.get('Name') ?? '';
-  const preheader = [v.isContact ? 'New contact message' : 'New estimate request', name, v.isContact ? r.get('Topic') : v.vehicle]
+  const preheader = [v.isContact ? 'New contact message' : 'New repair estimate request', name, v.isContact ? r.get('Topic') : v.vehicle]
     .filter(Boolean).join(' · ');
+  const pill = v.isContact ? 'Contact message notification' : 'Repair lead notification';
+  const [h1a, h1b] = v.isContact ? ['New Contact', 'Message'] : ['New Repair Estimate', 'Request'];
 
-  const tiles = v.isContact
-    ? [tile('Topic', r.get('Topic') ?? '', '34%'), tile('Reply by', r.get('Preferred contact') ?? '', '33%'), tile('Received', r.get('Submitted') ?? '', '33%')]
-    : [tile('Vehicle', v.vehicle, '34%'), tile('Damage', r.get('Damage category') ?? '', '33%'),
-      tile('Photos', v.photos ? `${v.photos} private` : '', '33%')];
+  const summary = v.isContact
+    ? [summaryCell(v, 'tag', 'Topic', r.get('Topic') ?? '', false), summaryCell(v, 'chat', 'Preferred contact', r.get('Preferred contact') ?? '', false),
+      summaryCell(v, 'calendar', 'Submitted', shortWhen(r.get('Submitted') ?? ''), false), summaryCell(v, 'mail', 'Reply to', v.email ? 'Email on file' : (v.phone ? 'Phone on file' : ''), true)]
+    : [summaryCell(v, 'wrench', 'Inquiry type', 'Repair estimate', false), summaryCell(v, 'chat', 'Preferred contact', r.get('Preferred contact') ?? '', false),
+      summaryCell(v, 'calendar', 'Submitted', shortWhen(r.get('Submitted') ?? ''), false), summaryCell(v, 'image', 'Photos', v.photos ? `${v.photos} uploaded` : 'None', true)];
+
+  const left = detailRows(['Inquiry type', 'Name', 'Phone', 'Email', 'Preferred contact'], v);
+  const right = v.isContact
+    ? detailRows(['Topic', 'Submitted', 'Source'], v)
+    : detailRows(['Vehicle', 'City', 'Damage category', 'Payment / insurance', 'Drivable', 'Photos uploaded', 'Submitted', 'Source'], v);
 
   const quick: string[] = [];
   const digits = v.phone.replace(/[^\d+]/g, '');
-  if (digits) quick.push(button(`tel:${digits}`, 'Call customer', false));
-  if (isEmail(v.email)) quick.push(button(`mailto:${v.email}`, 'Email customer', false));
-
-  const customer = section('Customer', ['Name', 'Phone', 'Email', 'Preferred contact'], r);
-  const details = v.isContact
-    ? ''
-    : section('Vehicle & damage', ['Vehicle', 'City', 'Damage category', 'Payment / insurance', 'Drivable', 'Photos uploaded'], r);
-  const source = r.get('Source') ?? '';
-
-  const messageBlock = `<tr><td class="px" style="padding:0 32px 22px;">` +
-    `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="${C.panel}" style="background:${C.panel};border:1px solid ${C.line};border-radius:6px;">` +
-    `<tr><td style="padding:16px 20px 0;">${eyebrow(v.messageLabel)}</td></tr>` +
-    `<tr><td style="padding:10px 20px 18px;font-family:${FONT};font-size:15px;line-height:23px;color:${C.soft};white-space:pre-wrap;word-break:break-word;">` +
-    (v.message ? escapeHtml(v.message) : `<em style="color:${C.faint};">None provided</em>`) +
-    `</td></tr></table></td></tr>`;
+  const ghost = `display:inline-block;font-family:${FONT};font-size:13px;line-height:18px;font-weight:700;color:${C.blueDeep};text-decoration:none;border:1px solid #b9d3f2;border-radius:6px;padding:9px 16px;background:#ffffff;`;
+  if (digits) quick.push(`<a href="tel:${escapeHtml(digits)}" style="${ghost}">Call customer</a>`);
+  if (isEmail(v.email)) quick.push(`<a href="mailto:${escapeHtml(v.email)}" style="${ghost}">Email customer</a>`);
 
   const privacy = v.isContact
-    ? 'This message contains customer contact information. Handle it confidentially.'
-    : 'This message contains customer information. Photos are never attached to email: they stay in private storage and open only in the signed-in dashboard.';
+    ? 'This message contains customer contact information. Handle it confidentially and do not forward it.'
+    : 'This message contains customer information. Photos are never attached to email; they stay in private storage and open only in the signed-in dashboard.';
 
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">` +
-    `<meta name="color-scheme" content="dark light"><meta name="supported-color-schemes" content="dark light">` +
+    `<meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">` +
     `<title>${escapeHtml(v.subject)}</title>` +
-    `<style>@media only screen and (max-width:620px){.px{padding-left:16px!important;padding-right:16px!important}` +
-    `.tile{display:block!important;width:100%!important;padding:0 0 8px!important}.tiles{padding-left:16px!important;padding-right:16px!important}` +
-    `.lbl{display:block!important;width:100%!important;padding:10px 0 0!important;border-bottom:0!important}.val{display:block!important;width:100%!important;padding:2px 0 10px!important}` +
-    `.btn-cell{display:block!important;padding:0 0 10px!important}.h1{font-size:24px!important;line-height:30px!important}}</style></head>` +
+    `<style>@media only screen and (max-width:620px){.hp{padding:22px 18px 18px!important;background-position:left top!important}.cta{font-size:15px!important;padding:13px 18px!important}.arr{display:none!important}.bp{padding-left:16px!important;padding-right:16px!important}` +
+    `.h1{font-size:26px!important;line-height:31px!important}.sc{display:inline-block!important;width:50%!important;box-sizing:border-box;border-right:0!important;border-bottom:1px solid ${C.barLine}!important}` +
+    `.col{display:block!important;width:100%!important;padding:0!important}.colr{border-left:0!important}.lock{width:230px!important;height:auto!important}.dl{width:104px!important}}</style></head>` +
     `<body style="margin:0;padding:0;background:${C.page};" bgcolor="${C.page}">` +
-    `<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${C.page};">${escapeHtml(preheader)}</div>` +
-    `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="${C.page}" style="background:${C.page};"><tr><td align="center" style="padding:28px 10px;">` +
-    `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="${C.card}" style="max-width:640px;background:${C.card};border:1px solid ${C.line};border-radius:10px;overflow:hidden;">` +
-    // Brand header
-    `<tr><td bgcolor="#000000" style="background:#000000;background-image:linear-gradient(135deg,#000000 0%,#06101c 60%,#0a2236 100%);padding:24px 32px 22px;" class="px">` +
-    `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr>` +
-    `<td valign="middle"><img src="${escapeHtml(v.siteUrl)}/assets/abf-header-logo.png" width="236" height="36" alt="AUTO BODY FIX" style="display:block;border:0;outline:none;width:236px;max-width:100%;height:auto;font-family:${FONT};font-size:22px;line-height:36px;font-weight:800;letter-spacing:2px;color:#ffffff;"></td>` +
-    `<td valign="middle" align="right" style="font-family:${MONO};font-size:10px;line-height:14px;letter-spacing:2px;text-transform:uppercase;color:${C.muted};white-space:nowrap;">Owner<br>alert</td>` +
-    `</tr></table></td></tr>` +
-    // Signature speed line
-    `<tr><td height="3" bgcolor="${C.accent}" style="height:3px;line-height:3px;font-size:0;background:${C.accent};background-image:linear-gradient(90deg,${C.deep} 0%,${C.accent} 45%,#7fd3ff 70%,${C.accent} 100%);">&nbsp;</td></tr>` +
-    // Headline
-    `<tr><td class="px" style="padding:30px 32px 8px;">` +
-    `<table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr><td bgcolor="#062a45" style="background:#062a45;border:1px solid #0b4f7f;border-radius:999px;padding:5px 12px;font-family:${MONO};font-size:11px;line-height:14px;letter-spacing:2px;text-transform:uppercase;color:#7fd3ff;font-weight:bold;">${escapeHtml(kind)}</td></tr></table>` +
-    `<h1 class="h1" style="margin:16px 0 6px;font-family:${FONT};font-size:28px;line-height:34px;font-weight:800;color:#ffffff;letter-spacing:-.3px;">${escapeHtml(v.heading.charAt(0).toUpperCase() + v.heading.slice(1))}</h1>` +
-    `<p style="margin:0;font-family:${FONT};font-size:15px;line-height:22px;color:${C.muted};">` +
-    (name ? `From <span style="color:${C.text};font-weight:600;">${escapeHtml(name)}</span>` : 'New inquiry') +
-    (r.get('Submitted') ? ` · ${escapeHtml(r.get('Submitted')!)}` : '') +
-    (v.reference ? ` · <span style="font-family:${MONO};color:${C.faint};">Ref ${escapeHtml(v.reference)}</span>` : '') +
-    `</p></td></tr>` +
-    // Summary tiles
-    `<tr><td class="tiles" style="padding:20px 28px 18px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr>${tiles.join('')}</tr></table></td></tr>` +
-    customer + messageBlock + details +
-    // Actions
-    `<tr><td class="px" style="padding:4px 32px 8px;"><table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr>` +
-    `<td class="btn-cell" style="padding:0 10px 10px 0;">${button(v.adminUrl, 'Open in admin dashboard', true)}</td>` +
-    quick.map((b) => `<td class="btn-cell" style="padding:0 10px 10px 0;">${b}</td>`).join('') +
-    `</tr></table>` +
-    `<p style="margin:4px 0 0;font-family:${FONT};font-size:13px;line-height:19px;color:${C.muted};">Dashboard sign-in required.${v.isContact ? '' : ' Customer photos are viewable there only.'}</p>` +
-    (source ? `<p style="margin:6px 0 0;font-family:${FONT};font-size:13px;line-height:19px;color:${C.faint};">Submitted via <span style="color:${C.muted};">${escapeHtml(source)}</span></p>` : '') +
+    `<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(preheader)}</div>` +
+    `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="${C.page}" style="background:${C.page};"><tr><td align="center" style="padding:24px 8px;">` +
+    `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:640px;border-radius:14px;overflow:hidden;background:#ffffff;" bgcolor="#ffffff">` +
+    // ---- Hero
+    `<tr><td class="hp" bgcolor="${C.navy}" background="${escapeHtml(v.siteUrl)}/assets/email/hero.jpg" style="background-color:${C.navy};background-image:url('${escapeHtml(v.siteUrl)}/assets/email/hero.jpg');background-size:cover;background-position:center right;padding:26px 28px 22px;">` +
+    `<img class="lock" src="${escapeHtml(v.siteUrl)}/assets/email/lockup.png" width="270" height="49" alt="AUTO BODY FIX" style="display:block;border:0;outline:none;width:270px;height:49px;font-family:${FONT};font-size:24px;line-height:49px;font-weight:800;letter-spacing:1px;color:#ffffff;">` +
+    `<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin-top:22px;"><tr><td style="border:1.5px solid ${C.blue};border-radius:999px;padding:5px 14px;font-family:${FONT};font-size:11px;line-height:14px;letter-spacing:2px;text-transform:uppercase;color:#ffffff;font-weight:800;background:rgba(5,13,26,.6);">${escapeHtml(pill)}</td></tr></table>` +
+    `<h1 class="h1" style="margin:12px 0 0;font-family:${FONT};font-size:34px;line-height:40px;font-weight:800;color:#ffffff;letter-spacing:-.4px;">${escapeHtml(h1a)} <span style="color:#3aa0ff;font-style:italic;">${escapeHtml(h1b)}</span></h1>` +
+    `<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin-top:12px;"><tr><td width="64" height="4" bgcolor="${C.blue}" style="width:64px;height:4px;line-height:4px;font-size:0;background:${C.blue};border-radius:2px;">&nbsp;</td></tr></table>` +
+    `<p style="margin:12px 0 0;font-family:${FONT};font-size:14px;line-height:20px;color:#c6d4e3;">` +
+    (name ? `From <strong style="color:#ffffff;">${escapeHtml(name)}</strong>` : 'New inquiry') +
+    (v.reference ? ` &nbsp;·&nbsp; Ref ${escapeHtml(v.reference)}` : '') + `</p>` +
+    `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="${C.navy2}" style="margin-top:20px;background:rgba(10,26,46,.88);border:1px solid ${C.barLine};border-radius:12px;"><tr>${summary.join('')}</tr></table>` +
     `</td></tr>` +
-    // Security footer
-    `<tr><td class="px" style="padding:26px 32px 28px;">` +
-    `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-top:1px solid ${C.line};"><tr><td style="padding-top:20px;">` +
-    `<p style="margin:0 0 8px;font-family:${MONO};font-size:10px;line-height:14px;letter-spacing:2px;text-transform:uppercase;color:${C.faint};font-weight:bold;">Private &amp; confidential</p>` +
-    `<p style="margin:0 0 10px;font-family:${FONT};font-size:12px;line-height:18px;color:${C.faint};">${escapeHtml(privacy)} Do not forward it. Do not reply to this email; contact the customer directly.</p>` +
-    `<p style="margin:0;font-family:${FONT};font-size:12px;line-height:18px;color:${C.faint};">Automatic notification from ${escapeHtml(v.sourceSite)} · Auto Body Fix · 6580 Federal Blvd, Lemon Grove, CA 91945</p>` +
+    // ---- Details card
+    `<tr><td class="bp" style="padding:24px 28px 6px;">${heading2(v.isContact ? 'Contact details' : 'Request details')}</td></tr>` +
+    `<tr><td class="bp" style="padding:12px 28px 4px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr>` +
+    `<td class="col" width="49%" valign="top" style="padding-right:10px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">${left}</table></td>` +
+    
+    `<td class="col colr" width="51%" valign="top" style="padding-left:12px;border-left:1px solid ${C.line};"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">${right}</table></td>` +
+    `</tr></table></td></tr>` +
+    // ---- Message
+    `<tr><td class="bp" style="padding:18px 28px 10px;">${heading2(v.messageLabel)}</td></tr>` +
+    `<tr><td class="bp" style="padding:4px 28px 6px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr>` +
+    `<td bgcolor="${C.note}" style="background:${C.note};border-left:4px solid ${C.blueText};border-radius:0 8px 8px 0;padding:14px 18px;font-family:${FONT};font-size:15px;line-height:23px;color:${C.ink};font-style:italic;white-space:pre-wrap;word-break:break-word;">` +
+    (v.message ? escapeHtml(v.message) : `<span style="color:${C.muted};">None provided</span>`) +
     `</td></tr></table></td></tr>` +
+    // ---- Actions
+    `<tr><td class="bp" align="center" style="padding:22px 28px 6px;">` +
+    `<table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center"><tr><td bgcolor="${C.blueDeep}" style="border-radius:8px;background:${C.blueDeep};background-image:linear-gradient(180deg,${C.blue} 0%,${C.blueDeep} 100%);box-shadow:0 6px 18px rgba(0,87,217,.35);">` +
+    `<a class="cta" href="${escapeHtml(v.adminUrl)}" style="display:inline-block;padding:14px 30px;font-family:${FONT};font-size:17px;line-height:22px;font-weight:800;color:#ffffff;text-decoration:none;">` +
+    `<img src="${escapeHtml(v.siteUrl)}/assets/email/i-w-link.png" width="20" height="20" alt="" style="display:inline-block;vertical-align:-4px;border:0;margin-right:10px;width:20px;height:20px;">Open in Admin Dashboard` +
+    `<img class="arr" src="${escapeHtml(v.siteUrl)}/assets/email/i-w-arrow.png" width="20" height="20" alt="" style="display:inline-block;vertical-align:-4px;border:0;margin-left:12px;width:20px;height:20px;"></a></td></tr></table>` +
+    (quick.length ? `<p style="margin:14px 0 0;">${quick.join('&nbsp;&nbsp;')}</p>` : '') +
+    `</td></tr>` +
+    // ---- Security footer
+    `<tr><td class="bp" style="padding:18px 28px 22px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-top:1px solid ${C.line};"><tr><td align="center" style="padding-top:16px;">` +
+    `<table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center"><tr><td valign="middle" style="padding-right:8px;">${img(v.siteUrl, 'i-f-lock.png', 18)}</td>` +
+    `<td valign="middle" style="font-family:${FONT};font-size:13px;line-height:18px;color:${C.body};">Sign-in required.${v.isContact ? '' : ' Photos are private and can be viewed from the dashboard.'}</td></tr></table>` +
+    `<p style="margin:10px 0 0;font-family:${FONT};font-size:11px;line-height:17px;color:${C.muted};">${escapeHtml(privacy)} Do not reply to this email; contact the customer directly.</p>` +
+    `<p style="margin:6px 0 0;font-family:${FONT};font-size:11px;line-height:17px;color:${C.muted};">Automatic notification from ${escapeHtml(v.sourceSite)} · Auto Body Fix · 6580 Federal Blvd, Lemon Grove, CA 91945</p>` +
+    `</td></tr></table></td></tr>` +
+    // ---- Bottom accent bar
+    `<tr><td bgcolor="${C.navy}" style="background:${C.navy};font-size:0;line-height:0;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr>` +
+    `<td width="52%" height="12" style="height:12px;background:${C.navy};font-size:0;">&nbsp;</td><td width="14%" height="12" bgcolor="${C.blue}" style="height:12px;background:${C.blue};background-image:linear-gradient(90deg,${C.blueDeep},${C.blue},#5cc8ff);font-size:0;">&nbsp;</td><td width="34%" height="12" style="height:12px;background:${C.navy};font-size:0;">&nbsp;</td>` +
+    `</tr></table></td></tr>` +
     `</table></td></tr></table></body></html>`;
 }
 
