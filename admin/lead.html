@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lead Detail | AutoBody San Diego Admin</title>
+  <title>Lead Detail | Auto Body Fix Admin</title>
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#050505">
   <link rel="icon" type="image/png" href="/assets/favicon.png">
@@ -20,7 +20,7 @@
   <div class="admin-shell">
     <header class="admin-bar">
       <div class="wrap admin-bar-row">
-        <a href="/admin/" title="Back to leads"><img src="/assets/header-logo.png" alt="AutoBody San Diego" class="cmd-logo" width="180" height="46"></a>
+        <a href="/admin/" title="Back to leads"><img src="/assets/abf-header-logo.png" alt="Auto Body Fix" class="cmd-logo" width="302" height="46"></a>
         <nav class="admin-bar-nav">
           <a href="/admin/">&larr; All leads</a>
           <span id="user-email" class="admin-bar-email"></span>
@@ -59,7 +59,7 @@
         // Works on desktop browsers signed into Gmail. Falls back to mailto: if Gmail isn't the user's default.
         if (!lead.email) return null;
         var isContact = window.AdminFmt.isContact(lead);
-        var subject = isContact ? 'Your message to Auto Body Fix' : 'Your AutoBody San Diego repair request';
+        var subject = isContact ? 'Your message to Auto Body Fix' : 'Your Auto Body Fix repair request';
         var body = (isContact ? [
           'Hi ' + (lead.name || 'there') + ',',
           '',
@@ -74,7 +74,7 @@
             'I just reviewed your ' + window.AdminFmt.damageLabel(lead.damage_type).toLowerCase() + ' request.',
           '',
           '',
-          '— AutoBody San Diego',
+          '— Auto Body Fix',
         ]).join('\n');
         var u = new URL('https://mail.google.com/mail/');
         u.searchParams.set('view', 'cm');
@@ -92,10 +92,10 @@
             '?subject=' + encodeURIComponent('Your message to Auto Body Fix') +
             '&body=' + encodeURIComponent('Hi ' + (lead.name || 'there') + ',\n\nThanks for contacting Auto Body Fix.\n\n— Auto Body Fix');
         }
-        var subject = encodeURIComponent('Your AutoBody San Diego repair request');
+        var subject = encodeURIComponent('Your Auto Body Fix repair request');
         var body = encodeURIComponent(
           'Hi ' + (lead.name || 'there') + ',\n\nThanks for sending photos of your ' +
-          window.AdminFmt.vehicleString(lead) + '.\n\n— AutoBody San Diego'
+          window.AdminFmt.vehicleString(lead) + '.\n\n— Auto Body Fix'
         );
         return 'mailto:' + encodeURIComponent(lead.email) + '?subject=' + subject + '&body=' + body;
       }

@@ -164,7 +164,7 @@ section + section { border-top: 1px solid var(--line); }
   -webkit-backdrop-filter: saturate(180%) blur(14px);
   border-bottom: 1px solid var(--line);
 }
-.cmd-row { display: flex; align-items: center; gap: 1rem; padding: 0.85rem 0; }
+.cmd-row { display: flex; align-items: center; gap: 1rem; padding-top: 0.85rem; padding-bottom: 0.85rem; }
 .cmd-brand {
   display: inline-flex; align-items: center;
   color: var(--concrete); line-height: 1;
@@ -176,8 +176,12 @@ section + section { border-top: 1px solid var(--line); }
   height: 78px; margin-bottom: 0.9rem;
 }
 @media (max-width: 600px) {
-  .cmd-logo { height: 38px; }
+  .cmd-row { gap: 0.6rem; }
+  .cmd-logo { height: 32px; }
   .foot-brand .cmd-logo { height: 64px; }
+}
+@media (max-width: 374px) {
+  .cmd-logo { height: 28px; }
 }
 .cmd-nav { display: flex; align-items: center; gap: 1.6rem; margin-left: auto; }
 .cmd-nav > a, .cmd-nav-toggle {
