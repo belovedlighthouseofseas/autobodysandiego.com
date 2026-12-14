@@ -21,10 +21,14 @@
     <header class="admin-bar">
       <div class="wrap admin-bar-row">
         <a href="/admin/" title="Back to leads"><img src="/assets/abf-header-logo.png" alt="Auto Body Fix" class="cmd-logo" width="302" height="46"></a>
-        <nav class="admin-bar-nav">
-          <a href="/admin/">&larr; All leads</a>
+        <a class="admin-bar-back" href="/admin/">&larr; Leads</a>
+        <button class="admin-menu-toggle" type="button" aria-expanded="false" aria-controls="admin-nav" aria-label="Open menu">
+          <span class="admin-menu-icon" aria-hidden="true"></span>
+        </button>
+        <nav class="admin-bar-nav" id="admin-nav">
           <span id="user-email" class="admin-bar-email"></span>
-          <button id="sign-out">Sign Out</button>
+          <a href="/admin/">&larr; All leads</a>
+          <button id="sign-out" type="button" class="admin-nav-signout">Sign Out</button>
         </nav>
       </div>
     </header>
@@ -152,19 +156,19 @@
 
       function render(lead, photos, notification) {
         var isContact = window.AdminFmt.isContact(lead);
-        var html = '<div class="admin-page-head">' +
+        var html = '<div class="admin-page-head lead-head">' +
           '<div><h1>' + escape(lead.name || 'Unknown') + '</h1>' +
-          '<p><span class="damage-badge' + (isContact ? ' inquiry-contact' : '') + '">' + escape(window.AdminFmt.inquiryLabel(lead)) + '</span> ' +
-          window.AdminFmt.statusBadge(lead.status) +
-          '  &nbsp;Received ' + escape(window.AdminFmt.absoluteDate(lead.created_at)) + '</p></div>' +
+          '<div class="lead-head-meta"><span class="damage-badge' + (isContact ? ' inquiry-contact' : '') + '">' + escape(window.AdminFmt.inquiryLabel(lead)) + '</span>' +
+          '<span id="head-status">' + window.AdminFmt.statusBadge(lead.status) + '</span>' +
+          '<span class="lead-head-when">Received ' + escape(window.AdminFmt.absoluteDate(lead.created_at)) + '</span></div></div>' +
           '</div>';
 
         html += '<div class="detail-grid">';
 
-        // LEFT COLUMN
-        html += '<div>';
+        // LEFT COLUMN (on phones both columns flatten into one ordered stack)
+        html += '<div class="detail-col">';
 
-        html += '<div class="detail-card"><h2>Contact</h2><dl class="kv">' +
+        html += '<div class="detail-card card-contact"><h2>Contact</h2><dl class="kv">' +
           '<dt>Name</dt>' + fieldOrEmpty(lead.name) +
           '<dt>Phone</dt>' + (lead.phone ? '<dd><a href="' + buildTelUrl(lead) + '">' + escape(lead.phone) + '</a></dd>' : '<dd class="empty">—</dd>') +
           '<dt>Email</dt>' + (lead.email ? '<dd><a href="mailto:' + escape(lead.email) + '">' + escape(lead.email) + '</a></dd>' : '<dd class="empty">—</dd>') +
@@ -172,11 +176,11 @@
         '</dl></div>';
 
         if (isContact) {
-          html += '<div class="detail-card"><h2>General Contact</h2><dl class="kv">' +
+          html += '<div class="detail-card card-vehicle"><h2>General Contact</h2><dl class="kv">' +
             '<dt>Topic</dt>' + fieldOrEmpty(lead.contact_topic) +
           '</dl></div>';
         } else {
-          html += '<div class="detail-card"><h2>Vehicle &amp; Damage</h2><dl class="kv">' +
+          html += '<div class="detail-card card-vehicle"><h2>Vehicle &amp; Damage</h2><dl class="kv">' +
             '<dt>Vehicle</dt>' + fieldOrEmpty(window.AdminFmt.vehicleString(lead)) +
             '<dt>City</dt>' + fieldOrEmpty(lead.city) +
             '<dt>Damage type</dt><dd>' + escape(window.AdminFmt.damageLabel(lead.damage_type)) + '</dd>' +
@@ -185,7 +189,7 @@
           '</dl></div>';
         }
 
-        html += '<div class="detail-card"><h2>' + (isContact ? 'Message' : 'What Happened') + '</h2>';
+        html += '<div class="detail-card card-message"><h2>' + (isContact ? 'Message' : 'What Happened') + '</h2>';
         if (lead.what_happened) {
           html += '<div class="what-happened">' + escape(lead.what_happened) + '</div>';
         } else {
@@ -193,7 +197,7 @@
         }
         html += '</div>';
 
-        if (!isContact || photos.length) html += '<div class="detail-card"><h2>Photos (' + photos.length + ')</h2>';
+        if (!isContact || photos.length) html += '<div class="detail-card card-photos"><h2>Photos (' + photos.length + ')</h2>';
         if (photos.length) {
           html += '<div class="photo-grid">';
           photos.forEach(function (p) {
@@ -209,9 +213,9 @@
         html += '</div>'; // /left column
 
         // RIGHT COLUMN — actions
-        html += '<div>';
+        html += '<div class="detail-col">';
 
-        html += '<div class="detail-card"><h2>Reply</h2>';
+        html += '<div class="detail-card card-reply"><h2>Reply</h2>';
         var hasEmail = !!lead.email;
         var hasPhone = !!lead.phone;
         html += '<div class="cta-row" style="flex-direction: column; gap: 0.5rem; margin: 0;">';
@@ -228,19 +232,19 @@
         }
         html += '</div></div>';
 
-        html += '<div class="detail-card"><h2>Status</h2>' +
+        html += '<div class="detail-card card-status"><h2>Status</h2>' +
           '<div class="action-block"><label for="status-select">Lead status</label>' +
-          '<select id="status-select">' + statusOptions(lead.status) + '</select>' +
-          '<button id="status-save" class="btn btn-primary btn-block">Save status</button>' +
+          '<div class="status-row"><select id="status-select">' + statusOptions(lead.status) + '</select>' +
+          '<button id="status-save" class="btn btn-primary">Save status</button></div>' +
           '</div></div>';
 
-        html += '<div class="detail-card"><h2>Internal Notes</h2>' +
+        html += '<div class="detail-card card-notes"><h2>Internal Notes</h2>' +
           '<div class="action-block"><label for="notes-textarea">Notes (admin-only)</label>' +
           '<textarea id="notes-textarea" rows="6" placeholder="Add follow-up details, quotes, supplement amounts, etc.">' + escape(lead.notes || '') + '</textarea>' +
           '<button id="notes-save" class="btn btn-ghost btn-block">Save notes</button>' +
           '</div></div>';
 
-        html += '<div class="detail-card"><h2>Lead Metadata</h2><dl class="kv">' +
+        html += '<div class="detail-card card-meta"><h2>Lead Metadata</h2><dl class="kv">' +
           '<dt>Lead ID</dt><dd style="font-family: var(--mono); font-size: 0.78rem; word-break: break-all;">' + escape(lead.id) + '</dd>' +
           '<dt>Type</dt><dd>' + escape(window.AdminFmt.inquiryLabel(lead)) + '</dd>' +
           notifyRow(notification) +
@@ -251,7 +255,19 @@
 
         html += '</div></div>'; // /right column, /grid
 
+        // Phone-only sticky action bar: call / text / email within thumb reach.
+        var bar = [];
+        if (lead.phone) {
+          bar.push('<a class="lead-action" href="' + buildTelUrl(lead) + '"><svg class="lead-action-ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>Call</a>');
+          bar.push('<a class="lead-action" href="' + buildSmsUrl(lead) + '"><svg class="lead-action-ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Text</a>');
+        }
+        if (lead.email) {
+          bar.push('<a class="lead-action lead-action--primary" href="' + buildMailtoUrl(lead) + '"><svg class="lead-action-ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>Email</a>');
+        }
+        if (bar.length) html += '<nav class="lead-actionbar" aria-label="Contact customer">' + bar.join('') + '</nav>';
+
         document.getElementById('lead-content').innerHTML = html;
+        document.body.classList.toggle('has-actionbar', bar.length > 0);
 
         // Wire actions
         document.getElementById('status-save').addEventListener('click', async function () {
@@ -263,6 +279,7 @@
             window.AdminToast('Save failed: ' + r.error.message, true);
           } else {
             lead.status = newStatus;
+            document.getElementById('head-status').innerHTML = window.AdminFmt.statusBadge(newStatus);
             window.AdminToast('Status updated to ' + window.AdminFmt.statusLabel(newStatus));
           }
         });

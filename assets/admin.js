@@ -122,6 +122,33 @@
     },
   };
 
+  // Mobile header menu: the nav collapses behind a toggle on narrow screens.
+  function wireMenu() {
+    var toggle = document.querySelector('.admin-menu-toggle');
+    var nav = document.getElementById('admin-nav');
+    if (!toggle || !nav) return;
+    function setOpen(open) {
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      document.body.classList.toggle('admin-menu-open', open);
+    }
+    toggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+    });
+    nav.addEventListener('click', function (e) {
+      if (e.target.closest('a, button')) setOpen(false);
+    });
+    document.addEventListener('click', function (e) {
+      if (!nav.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') setOpen(false);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireMenu);
+  else wireMenu();
+
   window.AdminToast = function (msg, isError) {
     var t = document.querySelector('.toast') || (function () {
       var el = document.createElement('div');

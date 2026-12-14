@@ -21,12 +21,16 @@
     <header class="admin-bar">
       <div class="wrap admin-bar-row">
         <a href="/" title="View public site"><img src="/assets/abf-header-logo.png" alt="Auto Body Fix" class="cmd-logo" width="302" height="46"></a>
-        <nav class="admin-bar-nav">
-          <a href="/admin/">Leads</a>
-          <a href="https://vercel.com/light-house-wall-of-sea/autobodysandiego-com/analytics" target="_blank" rel="noopener">Analytics &uarr;</a>
+        <button class="admin-menu-toggle" type="button" aria-expanded="false" aria-controls="admin-nav" aria-label="Open menu">
+          <span class="admin-menu-icon" aria-hidden="true"></span>
+        </button>
+        <nav class="admin-bar-nav" id="admin-nav">
           <span id="user-email" class="admin-bar-email"></span>
-          <button id="change-pw">Change password</button>
-          <button id="sign-out">Sign Out</button>
+          <a href="/admin/" aria-current="page">Leads</a>
+          <a href="https://vercel.com/light-house-wall-of-sea/autobodysandiego-com/analytics" target="_blank" rel="noopener">Analytics &uarr;</a>
+          <a class="admin-nav-mobile-only" href="/get-a-quote" target="_blank" rel="noopener">Public quote form &uarr;</a>
+          <button id="change-pw" type="button">Change password</button>
+          <button id="sign-out" type="button" class="admin-nav-signout">Sign Out</button>
         </nav>
       </div>
     </header>
@@ -40,9 +44,9 @@
               <span class="admin-live-pill"><span class="admin-live-dot"></span>Live</span>
             </div>
             <h1>Lead <span class="accent">command center</span>.</h1>
-            <p>Real-time intake from the Auto Body Fix quote funnel. Sorted, filtered, and ready to action.</p>
+            <p class="admin-page-sub">Real-time intake from the Auto Body Fix quote funnel. Sorted, filtered, and ready to action.</p>
           </div>
-          <a class="btn btn-ghost btn-sm" href="/get-a-quote" target="_blank" rel="noopener">View public quote form &rarr;</a>
+          <a class="btn btn-ghost btn-sm admin-head-cta" href="/get-a-quote" target="_blank" rel="noopener">View public quote form &rarr;</a>
         </div>
 
         <div class="stat-grid" id="stat-grid">
@@ -152,7 +156,7 @@
         row.innerHTML = STATUSES.map(function (s) {
           var count = s === 'all' ? allLeads.length : statusCount(allLeads, s);
           var label = s === 'all' ? 'All' : window.AdminFmt.statusLabel(s);
-          return '<button class="filter-pill ' + (s === currentFilter ? 'active' : '') + '" data-status="' + s + '">'
+          return '<button type="button" class="filter-pill' + (s === currentFilter ? ' active' : '') + (count === 0 ? ' is-empty' : '') + '" data-status="' + s + '">'
             + label + ' <span class="count">' + count + '</span></button>';
         }).join('');
         row.querySelectorAll('.filter-pill').forEach(function (btn) {
@@ -162,6 +166,10 @@
             renderTable();
           });
         });
+        var active = row.querySelector('.filter-pill.active');
+        if (active && row.scrollWidth > row.clientWidth) {
+          row.scrollLeft = active.offsetLeft - (row.clientWidth - active.offsetWidth) / 2;
+        }
       }
 
       function renderTable() {
@@ -202,27 +210,33 @@
         rows.forEach(function (lead) {
           var photoCount = (lead.photo_paths && lead.photo_paths.length) || 0;
           var isFresh = new Date(lead.created_at).getTime() > hourAgo;
-          html += '<tr class="row-link" data-id="' + lead.id + '">' +
-            '<td><span class="name">' + escape(lead.name || 'Unknown') + '</span>' +
-              (isFresh ? '<span class="fresh-chip">New</span>' : '') +
-              (photoCount > 0 ? '<span class="photo-chip">' + photoCount + ' photo' + (photoCount === 1 ? '' : 's') + '</span>' : '') +
-              window.AdminFmt.notifyChip(notifyByLead[lead.id]) +
-              '<span class="meta">' + escape(window.AdminFmt.vehicleString(lead)) +
-              (lead.phone ? ' &middot; ' + escape(lead.phone) : '') + '</span></td>' +
-            '<td>' + (window.AdminFmt.isContact(lead)
+          var href = '/admin/lead?id=' + encodeURIComponent(lead.id);
+          var isContact = window.AdminFmt.isContact(lead);
+          var metaParts = [];
+          if (!isContact && window.AdminFmt.vehicleString(lead) !== '—') metaParts.push(escape(window.AdminFmt.vehicleString(lead)));
+          if (lead.phone) metaParts.push(escape(lead.phone));
+          var chips = (isFresh ? '<span class="fresh-chip">New</span>' : '') +
+            (photoCount > 0 ? '<span class="photo-chip">' + photoCount + ' photo' + (photoCount === 1 ? '' : 's') + '</span>' : '') +
+            window.AdminFmt.notifyChip(notifyByLead[lead.id]);
+          html += '<tr class="row-link" data-href="' + href + '">' +
+            '<td class="c-name"><a class="name" href="' + href + '">' + escape(lead.name || 'Unknown') + '</a>' +
+              (metaParts.length ? '<span class="meta">' + metaParts.join(' &middot; ') + '</span>' : '') +
+              (chips ? '<span class="chips">' + chips + '</span>' : '') + '</td>' +
+            '<td class="c-damage">' + (isContact
               ? '<span class="damage-badge inquiry-contact">General contact</span>'
               : '<span class="damage-badge">' + escape(window.AdminFmt.damageLabel(lead.damage_type)) + '</span>') + '</td>' +
-            '<td>' + escape(lead.city || '—') + '</td>' +
-            '<td>' + window.AdminFmt.statusBadge(lead.status) + '</td>' +
-            '<td><span class="when">' + escape(window.AdminFmt.relativeDate(lead.created_at)) + '</span></td>' +
+            '<td class="c-city">' + escape(lead.city || '—') + '</td>' +
+            '<td class="c-status">' + window.AdminFmt.statusBadge(lead.status) + '</td>' +
+            '<td class="c-when"><span class="when">' + escape(window.AdminFmt.relativeDate(lead.created_at)) + '</span></td>' +
           '</tr>';
         });
         html += '</tbody></table>';
         wrap.innerHTML = html;
 
         wrap.querySelectorAll('tr.row-link').forEach(function (tr) {
-          tr.addEventListener('click', function () {
-            window.location.href = '/admin/lead?id=' + tr.dataset.id;
+          tr.addEventListener('click', function (e) {
+            if (e.target.closest('a')) return; // the name link navigates on its own
+            window.location.href = tr.dataset.href;
           });
         });
       }
